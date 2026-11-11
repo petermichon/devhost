@@ -1,0 +1,124 @@
+#!/usr/bin/env node
+/**
+ * Host-routing proxy for local development.
+ *
+ * One port, one address per app:
+ *
+ *   http://unrom.localhost:7357      -> 127.0.0.1:5200
+ *   http://hardvoxel.localhost:7357  -> 127.0.0.1:5173
+ *
+ * The mappings live in proxy.json next to this file and are re-read when it
+ * changes, so adding an app does not need a restart. Requests keep their
+ * original Host header, which is what lets the upstream server tell apps apart
+ * by name (Vite already allows *.localhost hosts). WebSocket upgrades are
+ * tunnelled as-is, so HMR works through the proxy.
+ *
+ * The phone reaches the same URLs because it only needs one `adb reverse` for
+ * this port; see dev-tunnel.
+ */
+import fs from "node:fs";
+import http from "node:http";
+import net from "node:net";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const CONFIG_PATH = process.env.DEV_PROXY_CONFIG ?? join(HERE, "proxy.json");
+
+function load() {
+  const config = JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8"));
+  const port = Number(config.port ?? 7357);
+  const apps = new Map();
+  for (const [host, upstream] of Object.entries(config.apps ?? {})) {
+    apps.set(host.toLowerCase(), Number(upstream));
+  }
+  return { port, apps };
+}
+
+let config = load();
+
+function upstreamFor(hostHeader) {
+  const host = String(hostHeader ?? "")
+    .split(":")[0]
+    .toLowerCase();
+  return config.apps.get(host);
+}
+
+function describe() {
+  return [...config.apps]
+    .map(([host, port]) => `  http://${host}:${config.port}  ->  127.0.0.1:${port}`)
+    .join("\n");
+}
+
+const server = http.createServer((req, res) => {
+  const upstream = upstreamFor(req.headers.host);
+  if (upstream === undefined) {
+    res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
+    res.end(`No app for ${req.headers.host}\n\nKnown hosts:\n${describe()}\n`);
+    return;
+  }
+
+  const proxied = http.request(
+    {
+      host: "127.0.0.1",
+      port: upstream,
+      method: req.method,
+      path: req.url,
+      headers: req.headers,
+    },
+    (response) => {
+      res.writeHead(response.statusCode ?? 502, response.headers);
+      response.pipe(res);
+    },
+  );
+
+  proxied.on("error", (error) => {
+    if (res.headersSent) {
+      res.destroy();
+      return;
+    }
+    res.writeHead(502, { "content-type": "text/plain; charset=utf-8" });
+    res.end(`Upstream 127.0.0.1:${upstream} failed: ${error.message}\n`);
+  });
+
+  req.pipe(proxied);
+});
+
+server.on("upgrade", (req, socket, head) => {
+  const upstream = upstreamFor(req.headers.host);
+  if (upstream === undefined) {
+    socket.destroy();
+    return;
+  }
+
+  const target = net.connect(upstream, "127.0.0.1", () => {
+    const lines = [`${req.method} ${req.url} HTTP/1.1`];
+    for (let i = 0; i < req.rawHeaders.length; i += 2) {
+      lines.push(`${req.rawHeaders[i]}: ${req.rawHeaders[i + 1]}`);
+    }
+    target.write(`${lines.join("\r\n")}\r\n\r\n`);
+    if (head?.length) target.write(head);
+    target.pipe(socket);
+    socket.pipe(target);
+  });
+
+  target.on("error", () => socket.destroy());
+  socket.on("error", () => target.destroy());
+  socket.on("close", () => target.destroy());
+});
+
+process.on("SIGINT", () => process.exit(130));
+process.on("SIGTERM", () => process.exit(143));
+
+fs.watchFile(CONFIG_PATH, { interval: 1000 }, () => {
+  try {
+    config = load();
+    console.log(`[dev-proxy] reloaded\n${describe()}`);
+  } catch (error) {
+    console.error(`[dev-proxy] config not reloaded: ${error.message}`);
+  }
+});
+
+server.listen(config.port, "127.0.0.1", () => {
+  console.log(`[dev-proxy] http://127.0.0.1:${config.port}\n${describe()}`);
+});

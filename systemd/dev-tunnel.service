@@ -1,0 +1,12 @@
+[Unit]
+Description=Map the dev proxy port onto a USB-connected Android phone
+After=dev-proxy.service
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/dev-tunnel --watch
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

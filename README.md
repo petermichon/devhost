@@ -1,0 +1,88 @@
+# devhost
+
+One port and one hostname per app, for every project on this machine — on the
+laptop and on a USB-connected phone.
+
+```
+http://unrom.localhost:7357      -> 127.0.0.1:5200
+http://hardvoxel.localhost:7357  -> 127.0.0.1:5173
+        ▲                                   ▲
+        └──────── adb reverse tcp:7357 ─────┘
+                 one mapping, all apps
+```
+
+The phone reaches the same URLs as the desktop because only the proxy port is
+mapped over the cable. Apps keep root-relative URLs, HMR works through the
+proxy, and no upstream port ever appears in an address.
+
+## Install
+
+```sh
+./install.sh            # symlink config, commands and systemd units
+./install.sh --enable   # also run them as user services, now and at login
+```
+
+The repository stays the source of truth: `~/.config/dev` becomes a symlink to
+this checkout, so editing `proxy.json` here is the only config step and
+`git pull` is the only update.
+
+## Add an app
+
+Edit `proxy.json` — the proxy reloads it within a second:
+
+```json
+{
+  "port": 7357,
+  "apps": {
+    "unrom.localhost": 5200,
+    "hardvoxel.localhost": 5173
+  }
+}
+```
+
+Give each project a fixed upstream port (`--strictPort`) so the mapping cannot
+drift. The port stays private; the hostname is the address.
+
+## Use
+
+```sh
+dev-proxy          # start the proxy (or: systemctl --user start dev-proxy)
+
+# in a project
+npm run dev        # binds 127.0.0.1:5200
+
+# phone, over USB, once per connection
+dev-tunnel         # waits for the device, maps tcp:7357, exits
+dev-tunnel --watch # keeps it mapped across reconnects
+```
+
+Open `http://unrom.localhost:7357` on either device.
+
+## Notes
+
+- `*.localhost` is reserved for loopback (RFC 6761) and is a secure context, so
+  service workers and the rest work over plain HTTP.
+- Chromium resolves `*.localhost` itself, including on Android. The Android
+  **system** resolver does not, so `curl`, native apps and WebViews on the phone
+  need the upstream port mapped separately (`adb reverse tcp:5200 tcp:5200`).
+- `adb reverse` mappings are per device and are lost when the cable is
+  unplugged; use `dev-tunnel --watch` or the user service.
+- `adb reverse` binds as the phone's shell user, so privileged ports (80, 443)
+  are unavailable without root. Hence one high port.
+- The proxy is a single point of failure by design: one address space, one
+  process to manage.
+
+## Layout
+
+| path | role |
+|---|---|
+| `proxy.json` | the registry: proxy port, host → upstream port |
+| `proxy.mjs` | dependency-free HTTP/WebSocket host-routing proxy |
+| `bin/dev-proxy` | runs the proxy |
+| `bin/dev-tunnel` | maps the proxy port onto a USB-connected phone |
+| `systemd/` | optional user units |
+| `install.sh` | symlinks everything into place |
+
+## License
+
+MIT

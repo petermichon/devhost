@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Run the host-routing dev proxy.
+#
+#   dev-proxy
+#
+# Mappings: ~/.config/dev/proxy.json
+set -euo pipefail
+exec node "$HOME/.config/dev/proxy.mjs"

@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# Map the dev proxy port onto a USB-connected Android phone.
+#
+#   dev-tunnel          wait for a device, map the port, exit
+#   dev-tunnel --watch  keep the mapping alive across reconnects
+#
+# The phone then reaches every app through the proxy at
+# http://<app>.localhost:<port>, exactly like the desktop does. Only one port is
+# mapped, no matter how many apps are configured.
+#
+# Needs the Android platform tools and USB debugging. Set ANDROID_SERIAL to
+# choose a device when more than one is attached; DEV_PROXY_PORT to move off
+# 7357.
+set -euo pipefail
+
+PORT="${DEV_PROXY_PORT:-7357}"
+WATCH=0
+
+usage() {
+  cat <<'EOF'
+Usage: dev-tunnel [--watch]
+
+  --watch     Re-apply the mapping whenever the phone reconnects.
+  -h, --help  Show this message.
+EOF
+}
+
+case "${1:-}" in
+  --watch) WATCH=1 ;;
+  --once | "") ;;
+  -h | --help)
+    usage
+    exit 0
+    ;;
+  *)
+    echo "Unknown option: $1" >&2
+    usage >&2
+    exit 2
+    ;;
+esac
+
+command -v adb >/dev/null 2>&1 || {
+  echo "adb is not installed. Install the Android platform tools first." >&2
+  exit 1
+}
+
+serial=""
+
+pick_device() {
+  local devices
+  devices=$(adb devices | awk 'NR > 1 && $2 == "device" { print $1 }')
+  if [[ -z "$devices" ]]; then
+    return 1
+  fi
+  if [[ -n "${ANDROID_SERIAL:-}" ]]; then
+    if ! grep -qx "$ANDROID_SERIAL" <<<"$devices"; then
+      echo "ANDROID_SERIAL=$ANDROID_SERIAL is not connected." >&2
+      exit 1
+    fi
+    serial="$ANDROID_SERIAL"
+    return 0
+  fi
+  if [[ $(wc -l <<<"$devices") -gt 1 ]]; then
+    echo "More than one device is connected. Set ANDROID_SERIAL to choose one:" >&2
+    sed 's/^/  /' <<<"$devices" >&2
+    exit 1
+  fi
+  serial="$devices"
+}
+
+mapped() {
+  adb -s "$serial" reverse --list 2>/dev/null |
+    grep -q "tcp:${PORT} tcp:${PORT}"
+}
+
+apply() {
+  if mapped; then
+    return 0
+  fi
+  adb -s "$serial" reverse "tcp:${PORT}" "tcp:${PORT}" >/dev/null
+  echo "[dev-tunnel] $serial mapped tcp:$PORT"
+}
+
+if ((WATCH)); then
+  echo "[dev-tunnel] watching for a device (Ctrl+C stops)"
+  while true; do
+    if pick_device 2>/dev/null; then
+      apply || true
+    else
+      serial=""
+    fi
+    sleep 2
+  done
+fi
+
+echo "[dev-tunnel] waiting for a device..."
+while ! pick_device 2>/dev/null; do
+  sleep 1
+done
+
+apply
+echo "[dev-tunnel] open http://unrom.localhost:$PORT on the phone"

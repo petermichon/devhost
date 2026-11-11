@@ -1,0 +1,6 @@
+{
+  "port": 7357,
+  "apps": {
+    "unrom.localhost": 5200
+  }
+}

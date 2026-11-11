@@ -1,0 +1,12 @@
+[Unit]
+Description=Host-routing dev proxy (http://*.localhost:7357)
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/dev-proxy
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target
