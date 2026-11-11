@@ -51,7 +51,8 @@ is the address.
 dev-proxy          # start the proxy (or: systemctl --user start dev-proxy)
 
 # in a project
-npm run dev        # binds 127.0.0.1:5200
+npm run dev        # plain dev server, no proxy
+npm run dev:host   # proxied mode: fixed upstream port, loopback only
 
 # phone, over USB, once per connection
 dev-tunnel         # waits for the device, maps tcp:7357, exits
