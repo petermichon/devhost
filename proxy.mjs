@@ -78,7 +78,10 @@ const server = http.createServer((req, res) => {
       return;
     }
     res.writeHead(502, { "content-type": "text/plain; charset=utf-8" });
-    res.end(`Upstream 127.0.0.1:${upstream} failed: ${error.message}\n`);
+    res.end(
+      `Upstream 127.0.0.1:${upstream} failed: ${error.message}\n` +
+        `Is the dev server running, bound to 127.0.0.1 (not just ::1)?\n`,
+    );
   });
 
   req.pipe(proxied);

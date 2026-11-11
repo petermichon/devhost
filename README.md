@@ -40,8 +40,10 @@ Edit `proxy.json` — the proxy reloads it within a second:
 }
 ```
 
-Give each project a fixed upstream port (`--strictPort`) so the mapping cannot
-drift. The port stays private; the hostname is the address.
+Give each project a fixed upstream port and bind loopback IPv4 explicitly
+(`--strictPort --host 127.0.0.1`); the proxy connects to `127.0.0.1`, so a
+server listening only on `::1` would fail. The port stays private; the hostname
+is the address.
 
 ## Use
 

@@ -1,6 +1,8 @@
 {
   "port": 7357,
   "apps": {
-    "unrom.localhost": 5200
+    "unrom.localhost": 5200,
+    "hardvoxel.localhost": 5210,
+    "namecheck.localhost": 5220
   }
 }
