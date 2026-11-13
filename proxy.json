@@ -3,6 +3,6 @@
   "apps": {
     "unrom.localhost": 5200,
     "hardvoxel.localhost": 5210,
-    "namecheck.localhost": 5220
+    "namecada.localhost": 5220
   }
 }
