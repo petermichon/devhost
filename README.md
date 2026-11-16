@@ -33,12 +33,18 @@ Edit `proxy.json` — the proxy reloads it within a second:
 ```json
 {
   "port": 7357,
+  "phone": 5220,
   "apps": {
     "unrom.localhost": 5200,
     "hardvoxel.localhost": 5173
   }
 }
 ```
+
+`"phone"` nominates the upstream served on the bare-IP address: mobile tooling
+that can only address an IP (Tauri's `--host`) arrives as `127.0.0.1` over the
+tunnel, so it cannot be routed by hostname. `http://127.0.0.1:7357` then serves
+that app on either device; change the value to test a different project.
 
 Give each project a fixed upstream port and bind loopback IPv4 explicitly
 (`--strictPort --host 127.0.0.1`); the proxy connects to `127.0.0.1`, so a

@@ -1,5 +1,6 @@
 {
   "port": 7357,
+  "phone": 5220,
   "apps": {
     "unrom.localhost": 5200,
     "hardvoxel.localhost": 5210,

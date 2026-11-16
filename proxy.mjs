@@ -32,22 +32,36 @@ function load() {
   for (const [host, upstream] of Object.entries(config.apps ?? {})) {
     apps.set(host.toLowerCase(), Number(upstream));
   }
-  return { port, apps };
+  const phone = config.phone === undefined ? undefined : Number(config.phone);
+  return { port, apps, phone };
 }
 
 let config = load();
+
+const LOOPBACK = new Set(["127.0.0.1", "localhost", "::1", "0.0.0.0"]);
 
 function upstreamFor(hostHeader) {
   const host = String(hostHeader ?? "")
     .split(":")[0]
     .toLowerCase();
-  return config.apps.get(host);
+  const mapped = config.apps.get(host);
+  if (mapped !== undefined) return mapped;
+  // Mobile tooling that can only address an IP (Tauri's `--host`) reaches the
+  // proxy as 127.0.0.1 over the tunnel, so it cannot carry a hostname. Route
+  // that to whatever project is currently being tested on the phone.
+  if (config.phone !== undefined && LOOPBACK.has(host)) return config.phone;
+  return undefined;
 }
 
 function describe() {
-  return [...config.apps]
+  const apps = [...config.apps]
     .map(([host, port]) => `  http://${host}:${config.port}  ->  127.0.0.1:${port}`)
     .join("\n");
+  const phone =
+    config.phone === undefined
+      ? ""
+      : `\n  http://127.0.0.1:${config.port} (phone)  ->  127.0.0.1:${config.phone}`;
+  return apps + phone;
 }
 
 const server = http.createServer((req, res) => {
