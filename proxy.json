@@ -4,6 +4,7 @@
   "apps": {
     "unrom.localhost": 5200,
     "hardvoxel.localhost": 5210,
-    "namecada.localhost": 5220
+    "namecada.localhost": 5220,
+    "site.namecada.localhost": 5222
   }
 }
