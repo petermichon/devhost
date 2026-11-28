@@ -5,6 +5,7 @@
     "unrom.localhost": 5200,
     "hardvoxel.localhost": 5210,
     "namecada.localhost": 5222,
-    "app.namecada.localhost": 5220
+    "app.namecada.localhost": 5220,
+    "symbol-explorer.localhost": 5230
   }
 }
