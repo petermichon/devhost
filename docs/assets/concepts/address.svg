@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">oneport keeps the same URL on laptop and phone</title>
+  <desc id="desc">A laptop and a phone both open app.localhost:7357. oneport routes that stable URL to the app upstream ports.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#09090b"/>
+      <stop offset="1" stop-color="#0c0c0f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.84" cy="0.18" r="0.55">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.12" cy="0.85" r="0.45">
+      <stop offset="0" stop-color="#4ade80" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#4ade80" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity="0.03"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L8 4L0 8Z" fill="#52525b"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="420" rx="24" fill="url(#bg)"/>
+  <rect width="1200" height="420" rx="24" fill="url(#glow)"/>
+  <rect width="1200" height="420" rx="24" fill="url(#glow2)"/>
+  <rect width="1200" height="420" rx="24" fill="url(#grid)"/>
+  <rect x="1" y="1" width="1198" height="418" rx="23" fill="none" stroke="#27272a"/>
+
+  <text x="64" y="88" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="46" font-weight="700" letter-spacing="-1.5" fill="#fafafa">oneport</text>
+  <circle cx="286" cy="72" r="5" fill="#4ade80"/>
+  <text x="300" y="77" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#71717a">localhost proxy</text>
+
+  <text x="65" y="130" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" fill="#a1a1aa">Stable hostnames. One port. Laptop and phone.</text>
+
+  <text x="64" y="174" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1" fill="#52525b">LAPTOP + PHONE</text>
+  <text x="800" y="174" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1" fill="#52525b">UPSTREAM</text>
+
+  <g>
+    <rect x="64" y="190" width="130" height="72" rx="8" fill="#111113" stroke="#3f3f46"/>
+    <rect x="74" y="199" width="110" height="48" rx="4" fill="#09090b" stroke="#27272a"/>
+    <path d="M58 266H200" stroke="#3f3f46" stroke-width="4" stroke-linecap="round"/>
+    <text x="84" y="227" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#67e8f9">app.localhost</text>
+
+    <rect x="214" y="190" width="52" height="72" rx="12" fill="#111113" stroke="#3f3f46"/>
+    <rect x="221" y="198" width="38" height="50" rx="7" fill="#09090b" stroke="#27272a"/>
+    <rect x="231" y="254" width="18" height="3" rx="1.5" fill="#3f3f46"/>
+  </g>
+
+  <rect x="64" y="282" width="420" height="52" rx="26" fill="#0f0f11" stroke="#3f3f46"/>
+  <path d="M82 302V298C82 294 85 291 89 291H93C97 291 100 294 100 298V302" fill="none" stroke="#4ade80" stroke-width="1.5"/>
+  <rect x="80" y="301" width="22" height="16" rx="3" fill="none" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="114" y="314" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="19" fill="#67e8f9">app.localhost:7357</text>
+  <text x="64" y="358" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#71717a">same URL on both, whatever the upstream port</text>
+
+  <line x1="484" y1="308" x2="530" y2="308" stroke="#52525b" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="540" y="200" width="190" height="150" rx="18" fill="#111113" stroke="#3f3f46"/>
+  <text x="562" y="248" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" font-weight="600" fill="#fafafa">oneport</text>
+  <text x="562" y="276" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#67e8f9">:7357</text>
+  <text x="562" y="308" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#71717a">one port</text>
+  <text x="562" y="328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#71717a">routes by hostname</text>
+
+  <line x1="730" y1="222" x2="788" y2="222" stroke="#52525b" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="730" y1="278" x2="788" y2="278" stroke="#52525b" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="730" y1="334" x2="788" y2="334" stroke="#52525b" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <rect x="800" y="200" width="340" height="44" rx="9" fill="#0f0f11" stroke="#27272a"/>
+    <text x="818" y="228" font-size="14" fill="#67e8f9">app.localhost</text>
+    <text x="1058" y="228" font-size="13" fill="#a1a1aa">:5200</text>
+
+    <rect x="800" y="256" width="340" height="44" rx="9" fill="#0f0f11" stroke="#27272a"/>
+    <text x="818" y="284" font-size="14" fill="#67e8f9">admin.localhost</text>
+    <text x="1058" y="284" font-size="13" fill="#a1a1aa">:5210</text>
+
+    <rect x="800" y="312" width="340" height="44" rx="9" fill="#0f0f11" stroke="#27272a"/>
+    <text x="818" y="340" font-size="14" fill="#67e8f9">shop.localhost</text>
+    <text x="1058" y="340" font-size="13" fill="#a1a1aa">:5220</text>
+  </g>
+</svg>

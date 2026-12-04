@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">oneport replaces shifting localhost ports with stable hostnames</title>
+  <desc id="desc">Before, ports move and storage resets. With oneport, each app keeps a hostname and the origin stays the same.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#09090b"/>
+      <stop offset="1" stop-color="#0c0c0f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.84" cy="0.18" r="0.55">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.12" cy="0.85" r="0.45">
+      <stop offset="0" stop-color="#4ade80" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#4ade80" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity="0.03"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L8 4L0 8Z" fill="#52525b"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="420" rx="24" fill="url(#bg)"/>
+  <rect width="1200" height="420" rx="24" fill="url(#glow)"/>
+  <rect width="1200" height="420" rx="24" fill="url(#glow2)"/>
+  <rect width="1200" height="420" rx="24" fill="url(#grid)"/>
+  <rect x="1" y="1" width="1198" height="418" rx="23" fill="none" stroke="#27272a"/>
+
+  <text x="64" y="88" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="46" font-weight="700" letter-spacing="-1.5" fill="#fafafa">oneport</text>
+  <circle cx="286" cy="72" r="5" fill="#4ade80"/>
+  <text x="300" y="77" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#71717a">localhost proxy</text>
+
+  <text x="65" y="130" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" fill="#a1a1aa">Stable hostnames. One port. Laptop and phone.</text>
+
+  <rect x="64" y="170" width="500" height="190" rx="18" fill="#0d0d0f" stroke="#27272a"/>
+  <text x="88" y="203" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1" fill="#71717a">BEFORE</text>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <rect x="88" y="216" width="300" height="36" rx="9" fill="#111113" stroke="#27272a"/>
+    <circle cx="106" cy="234" r="4" fill="#f87171"/>
+    <text x="120" y="239" font-size="15" fill="#a1a1aa">localhost:5173</text>
+
+    <rect x="88" y="262" width="300" height="36" rx="9" fill="#111113" stroke="#27272a"/>
+    <circle cx="106" cy="280" r="4" fill="#f87171"/>
+    <text x="120" y="285" font-size="15" fill="#a1a1aa">localhost:5174</text>
+
+    <rect x="88" y="308" width="300" height="36" rx="9" fill="#111113" stroke="#27272a"/>
+    <circle cx="106" cy="326" r="4" fill="#f87171"/>
+    <text x="120" y="331" font-size="15" fill="#a1a1aa">localhost:5175</text>
+  </g>
+  <text x="88" y="381" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#f87171">origin moves, storage resets</text>
+
+  <line x1="576" y1="265" x2="624" y2="265" stroke="#52525b" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="636" y="170" width="500" height="190" rx="18" fill="#0d0d0f" stroke="#27272a"/>
+  <text x="660" y="203" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1" fill="#67e8f9">ONEPORT</text>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <rect x="660" y="216" width="300" height="36" rx="9" fill="#111113" stroke="#27272a"/>
+    <circle cx="678" cy="234" r="4" fill="#4ade80"/>
+    <text x="692" y="239" font-size="15" fill="#67e8f9">app.localhost:7357</text>
+
+    <rect x="660" y="262" width="300" height="36" rx="9" fill="#111113" stroke="#27272a"/>
+    <circle cx="678" cy="280" r="4" fill="#4ade80"/>
+    <text x="692" y="285" font-size="15" fill="#67e8f9">admin.localhost:7357</text>
+
+    <rect x="660" y="308" width="300" height="36" rx="9" fill="#111113" stroke="#27272a"/>
+    <circle cx="678" cy="326" r="4" fill="#4ade80"/>
+    <text x="692" y="331" font-size="15" fill="#67e8f9">shop.localhost:7357</text>
+  </g>
+  <text x="660" y="381" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#4ade80">origin stays, storage stays</text>
+
+  <g transform="translate(1040 200)" fill="none" stroke="#3f3f46" stroke-width="2">
+    <rect x="0" y="0" width="54" height="82" rx="12" fill="#111113"/>
+    <rect x="7" y="9" width="40" height="58" rx="7" fill="#09090b"/>
+    <rect x="18" y="73" width="18" height="3" rx="1.5" fill="#3f3f46" stroke="none"/>
+  </g>
+</svg>

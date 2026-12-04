@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-labelledby="title desc">
-  <title id="title">oneport: one port and one hostname per app</title>
-  <desc id="desc">A terminal shows the proxy routing localhost hostnames to upstream ports, with a dashed adb reverse link to a phone.</desc>
+  <title id="title">oneport maps stable hostnames to local app ports</title>
+  <desc id="desc">Three hostnames, app, admin and shop, all go through oneport on port 7357 and reach their upstream ports.</desc>
 
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -18,6 +18,9 @@
     <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
       <path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity="0.03"/>
     </pattern>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L8 4L0 8Z" fill="#52525b"/>
+    </marker>
   </defs>
 
   <rect width="1200" height="420" rx="24" fill="url(#bg)"/>
@@ -32,44 +35,43 @@
 
   <text x="65" y="130" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" fill="#a1a1aa">Stable hostnames. One port. Laptop and phone.</text>
 
-  <rect x="64" y="164" width="680" height="196" rx="16" fill="#0f0f11" stroke="#27272a"/>
-  <circle cx="92" cy="190" r="5" fill="#3f3f46"/>
-  <circle cx="112" cy="190" r="5" fill="#3f3f46"/>
-  <circle cx="132" cy="190" r="5" fill="#3f3f46"/>
+  <text x="64" y="174" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1" fill="#52525b">YOU OPEN</text>
+  <text x="470" y="174" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1" fill="#52525b">ONE PORT</text>
+  <text x="760" y="174" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1" fill="#52525b">UPSTREAM</text>
 
-  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">
-    <text x="92" y="232" fill="#4ade80">$</text>
-    <text x="112" y="232" fill="#e4e4e7">oneport proxy</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <rect x="64" y="200" width="330" height="48" rx="10" fill="#0f0f11" stroke="#27272a"/>
+    <text x="84" y="230" font-size="16" fill="#67e8f9">app.localhost</text>
 
-    <text x="92" y="270" fill="#67e8f9">http://app.localhost:7357</text>
-    <text x="386" y="270" fill="#52525b">→</text>
-    <text x="416" y="270" fill="#a1a1aa">127.0.0.1:5200</text>
+    <rect x="64" y="262" width="330" height="48" rx="10" fill="#0f0f11" stroke="#27272a"/>
+    <text x="84" y="292" font-size="16" fill="#67e8f9">admin.localhost</text>
 
-    <text x="92" y="302" fill="#67e8f9">http://admin.localhost:7357</text>
-    <text x="440" y="302" fill="#52525b">→</text>
-    <text x="470" y="302" fill="#a1a1aa">127.0.0.1:5210</text>
-
-    <text x="92" y="334" fill="#71717a">http://127.0.0.1:7357 (phone)</text>
-    <text x="386" y="334" fill="#52525b">→</text>
-    <text x="416" y="334" fill="#a1a1aa">127.0.0.1:5220</text>
+    <rect x="64" y="324" width="330" height="48" rx="10" fill="#0f0f11" stroke="#27272a"/>
+    <text x="84" y="354" font-size="16" fill="#67e8f9">shop.localhost</text>
   </g>
 
-  <line x1="744" y1="300" x2="868" y2="300" stroke="#4ade80" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="6 5"/>
-  <path d="M862 295L872 300L862 305" fill="none" stroke="#4ade80" stroke-opacity="0.7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="748" y="288" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#4ade80" fill-opacity="0.9">adb reverse tcp:7357</text>
+  <line x1="394" y1="224" x2="456" y2="224" stroke="#52525b" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="394" y1="286" x2="456" y2="286" stroke="#52525b" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="394" y1="348" x2="456" y2="348" stroke="#52525b" stroke-width="1.5" marker-end="url(#arrow)"/>
 
-  <rect x="880" y="150" width="220" height="220" rx="30" fill="#111113" stroke="#3f3f46" stroke-width="1.5"/>
-  <rect x="894" y="164" width="192" height="192" rx="20" fill="#09090b" stroke="#27272a"/>
-  <rect x="910" y="180" width="160" height="20" rx="10" fill="#18181b"/>
-  <text x="920" y="194" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#a1a1aa">app.localhost:7357</text>
+  <rect x="470" y="200" width="210" height="172" rx="18" fill="#111113" stroke="#3f3f46"/>
+  <text x="492" y="252" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="25" font-weight="600" fill="#fafafa">oneport</text>
+  <text x="492" y="280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" fill="#67e8f9">:7357</text>
+  <text x="492" y="314" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#71717a">one port</text>
+  <text x="492" y="336" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#71717a">routes by hostname</text>
 
-  <text x="910" y="242" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="600" fill="#fafafa">app</text>
-  <text x="910" y="262" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#71717a">localhost:7357</text>
+  <line x1="680" y1="224" x2="748" y2="224" stroke="#52525b" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="680" y1="286" x2="748" y2="286" stroke="#52525b" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="680" y1="348" x2="748" y2="348" stroke="#52525b" stroke-width="1.5" marker-end="url(#arrow)"/>
 
-  <rect x="910" y="282" width="160" height="52" rx="10" fill="#111113" stroke="#27272a"/>
-  <circle cx="924" cy="300" r="3.5" fill="#4ade80"/>
-  <text x="936" y="304" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#d4d4d8">HMR connected</text>
-  <text x="936" y="320" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#71717a">hot reload over USB</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <rect x="760" y="200" width="380" height="48" rx="10" fill="#0f0f11" stroke="#27272a"/>
+    <text x="780" y="230" font-size="15" fill="#a1a1aa">127.0.0.1:5200</text>
 
-  <rect x="958" y="338" width="64" height="4" rx="2" fill="#3f3f46"/>
+    <rect x="760" y="262" width="380" height="48" rx="10" fill="#0f0f11" stroke="#27272a"/>
+    <text x="780" y="292" font-size="15" fill="#a1a1aa">127.0.0.1:5210</text>
+
+    <rect x="760" y="324" width="380" height="48" rx="10" fill="#0f0f11" stroke="#27272a"/>
+    <text x="780" y="354" font-size="15" fill="#a1a1aa">127.0.0.1:5220</text>
+  </g>
 </svg>
