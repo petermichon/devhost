@@ -22,16 +22,13 @@
   <a href="#development">Development</a>
 </p>
 
-`http://unrom.localhost:7357` is the same address on the laptop and on the phone.
+`http://app.localhost:7357` is the same address on the laptop and on the phone.
 Apps keep root-relative URLs, HMR works through the proxy, and no upstream port
 ever appears in the address bar.
 
 ```text
-http://unrom.localhost:7357      -> 127.0.0.1:5200
-http://hardvoxel.localhost:7357  -> 127.0.0.1:5210
-        ▲                                   ▲
-        └──────── adb reverse tcp:7357 ─────┘
-                 one mapping, all apps
+http://app.localhost:7357    -> 127.0.0.1:5200
+http://admin.localhost:7357  -> 127.0.0.1:5210
 ```
 
 ## Why
@@ -70,8 +67,8 @@ so in its log.
   "port": 7357,
   "phone": 5220,
   "apps": {
-    "unrom.localhost": 5200,
-    "hardvoxel.localhost": 5210
+    "app.localhost": 5200,
+    "admin.localhost": 5210
   }
 }
 ```
@@ -98,15 +95,15 @@ npm run dev:host   # proxied mode: fixed upstream port, loopback only
 ```
 
 `dev-proxy` and `dev-tunnel` are aliases for the same binary. Open
-`http://unrom.localhost:7357` on either device.
+`http://app.localhost:7357` on either device.
 
 ## How it works
 
 ```mermaid
 flowchart LR
   B["Browser / phone<br/>*.localhost:7357"] --> P["devhost proxy<br/>127.0.0.1:7357"]
-  P --> A["unrom<br/>127.0.0.1:5200"]
-  P --> C["hardvoxel<br/>127.0.0.1:5210"]
+  P --> A["app<br/>127.0.0.1:5200"]
+  P --> C["admin<br/>127.0.0.1:5210"]
   P --> D["phone app<br/>127.0.0.1:5220"]
 ```
 

@@ -10,7 +10,8 @@ Run this list before a release that touches `internal/proxy` or `internal/tunnel
 - [ ] `adb devices` lists the phone as `device` (accept the debugging prompt).
 - [ ] `dev-tunnel --watch` maps once, then `adb reverse --list` shows
       `tcp:7357 tcp:7357`.
-- [ ] On the phone's Chrome, `http://unrom.localhost:7357` loads the app.
+- [ ] On the phone's Chrome, open one of your hostnames (for example
+      `http://app.localhost:7357`) and confirm the app loads.
 - [ ] A native app/WebView can reach the `"phone"` upstream at
       `http://127.0.0.1:7357` (the system resolver does not know
       `*.localhost`; map an upstream port only if the tool cannot use a
