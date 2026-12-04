@@ -233,7 +233,7 @@ func TestOnceWaitsForADevice(t *testing.T) {
 		t.Fatalf("exit = %d, want 0", code)
 	}
 	if !strings.Contains(out.String(), "SER mapped tcp:7357") ||
-		!strings.Contains(out.String(), "open http://unrom.localhost:7357") {
+		!strings.Contains(out.String(), "open http://<app>.localhost:7357") {
 		t.Errorf("output = %q", out.String())
 	}
 }

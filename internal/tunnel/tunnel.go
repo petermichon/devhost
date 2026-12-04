@@ -153,7 +153,7 @@ func (t *tunnel) once(ctx context.Context) int {
 				fmt.Fprintf(t.errOut, "[dev-tunnel] %v\n", err)
 				return 1
 			}
-			fmt.Fprintf(t.out, "[dev-tunnel] open http://unrom.localhost:%d on the phone\n", t.port)
+			fmt.Fprintf(t.out, "[dev-tunnel] open http://<app>.localhost:%d on the phone\n", t.port)
 			return 0
 		case 2:
 			fmt.Fprintf(t.errOut, "[dev-tunnel] %s\n", result.notice)
