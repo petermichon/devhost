@@ -1,4 +1,4 @@
-// Command devhost runs the development proxy and, later, the phone tunnel.
+// Command oneport runs the development proxy and, later, the phone tunnel.
 package main
 
 import (
@@ -6,18 +6,18 @@ import (
 	"os"
 	"path/filepath"
 
-	"devhost/internal/proxy"
-	"devhost/internal/tunnel"
+	"github.com/pxmr/oneport/internal/proxy"
+	"github.com/pxmr/oneport/internal/tunnel"
 )
 
 func main() {
 	args := os.Args[1:]
 
-	// Keep the old command names working as symlinks to this binary.
+	// Aliases: oneport-proxy and oneport-tunnel point at this binary.
 	switch filepath.Base(os.Args[0]) {
-	case "dev-proxy":
+	case "oneport-proxy":
 		os.Exit(proxy.Run())
-	case "dev-tunnel":
+	case "oneport-tunnel":
 		os.Exit(tunnel.Run(args))
 	}
 
@@ -32,14 +32,14 @@ func main() {
 	case "tunnel":
 		os.Exit(tunnel.Run(args[1:]))
 	default:
-		fmt.Fprintf(os.Stderr, "devhost: unknown command %q\n", args[0])
+		fmt.Fprintf(os.Stderr, "oneport: unknown command %q\n", args[0])
 		usage()
 		os.Exit(2)
 	}
 }
 
 func usage() {
-	fmt.Fprint(os.Stderr, `usage: devhost <command>
+	fmt.Fprint(os.Stderr, `usage: oneport <command>
 
 commands:
   proxy    run the host-routing dev proxy

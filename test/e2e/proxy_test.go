@@ -129,7 +129,7 @@ func TestProxyAliasWorks(t *testing.T) {
 	}))
 	defer upstream.Close()
 
-	link := filepath.Join(t.TempDir(), "dev-proxy")
+	link := filepath.Join(t.TempDir(), "oneport-proxy")
 	if err := os.Symlink(binary, link); err != nil {
 		t.Fatal(err)
 	}
@@ -164,8 +164,8 @@ func TestUnknownCommand(t *testing.T) {
 	}
 }
 
-func TestDevTunnelAliasHelp(t *testing.T) {
-	link := filepath.Join(t.TempDir(), "dev-tunnel")
+func TestOneportTunnelAliasHelp(t *testing.T) {
+	link := filepath.Join(t.TempDir(), "oneport-tunnel")
 	if err := os.Symlink(binary, link); err != nil {
 		t.Fatal(err)
 	}
@@ -174,7 +174,7 @@ func TestDevTunnelAliasHelp(t *testing.T) {
 	if err != nil {
 		t.Fatalf("alias --help: %v\n%s", err, output)
 	}
-	if !strings.Contains(string(output), "Usage: dev-tunnel") {
+	if !strings.Contains(string(output), "Usage: oneport tunnel") {
 		t.Errorf("output = %q", output)
 	}
 }

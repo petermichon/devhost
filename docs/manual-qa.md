@@ -8,7 +8,7 @@ Run this list before a release that touches `internal/proxy` or `internal/tunnel
 ## Phone over USB
 
 - [ ] `adb devices` lists the phone as `device` (accept the debugging prompt).
-- [ ] `dev-tunnel --watch` maps once, then `adb reverse --list` shows
+- [ ] `oneport-tunnel --watch` maps once, then `adb reverse --list` shows
       `tcp:7357 tcp:7357`.
 - [ ] On the phone's Chrome, open one of your hostnames (for example
       `http://app.localhost:7357`) and confirm the app loads.
@@ -43,9 +43,9 @@ Run this list before a release that touches `internal/proxy` or `internal/tunnel
 
 ## systemd
 
-- [ ] After a fresh login (or reboot), `systemctl --user is-active dev-proxy
-      dev-tunnel` is `active` for both.
+- [ ] After a fresh login (or reboot), `systemctl --user is-active oneport-proxy
+      oneport-tunnel` is `active` for both.
 - [ ] `kill -9` the proxy: systemd restarts it within ~2 seconds.
 - [ ] Editing `proxy.json` applies within a second; changing `port` logs a
       restart hint instead of silently misrouting.
-- [ ] `systemctl --user restart dev-proxy` moves the listener to the new port.
+- [ ] `systemctl --user restart oneport-proxy` moves the listener to the new port.

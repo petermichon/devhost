@@ -18,7 +18,7 @@ import (
 	"testing"
 	"time"
 
-	"devhost/internal/config"
+	"github.com/pxmr/oneport/internal/config"
 )
 
 func TestHostOnly(t *testing.T) {
@@ -704,7 +704,7 @@ func TestPortChangeNeedsRestart(t *testing.T) {
 		"apps": map[string]any{},
 	})
 	waitFor(t, 2*time.Second, "no restart hint was logged", func() bool {
-		return strings.Contains(p.errOut.String(), "restart dev-proxy")
+		return strings.Contains(p.errOut.String(), "restart oneport-proxy")
 	})
 
 	if after := p.state.listeningPort(); after != before {

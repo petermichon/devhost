@@ -106,10 +106,10 @@ func Run(args []string) int {
 	}
 
 	port := defaultPort
-	if raw := os.Getenv("DEV_PROXY_PORT"); raw != "" {
+	if raw := os.Getenv("ONEPORT_PORT"); raw != "" {
 		value, err := strconv.Atoi(raw)
 		if err != nil || value < 1 || value > 65535 {
-			fmt.Fprintf(os.Stderr, "Invalid DEV_PROXY_PORT: %s\n", raw)
+			fmt.Fprintf(os.Stderr, "Invalid ONEPORT_PORT: %s\n", raw)
 			return 2
 		}
 		port = value
@@ -132,7 +132,7 @@ func Run(args []string) int {
 }
 
 func usage(w io.Writer) {
-	fmt.Fprint(w, `Usage: dev-tunnel [--watch]
+	fmt.Fprint(w, `Usage: oneport tunnel [--watch]
 
   --watch     Re-apply the mapping whenever the phone reconnects.
   -h, --help  Show this message.
@@ -140,7 +140,7 @@ func usage(w io.Writer) {
 }
 
 func (t *tunnel) once(ctx context.Context) int {
-	fmt.Fprintln(t.out, "[dev-tunnel] waiting for a device...")
+	fmt.Fprintln(t.out, "[oneport-tunnel] waiting for a device...")
 
 	for {
 		result := t.pick(ctx)
@@ -150,13 +150,13 @@ func (t *tunnel) once(ctx context.Context) int {
 		switch result.status {
 		case 0:
 			if err := t.apply(ctx, result.serial); err != nil {
-				fmt.Fprintf(t.errOut, "[dev-tunnel] %v\n", err)
+				fmt.Fprintf(t.errOut, "[oneport-tunnel] %v\n", err)
 				return 1
 			}
-			fmt.Fprintf(t.out, "[dev-tunnel] open http://<app>.localhost:%d on the phone\n", t.port)
+			fmt.Fprintf(t.out, "[oneport-tunnel] open http://<app>.localhost:%d on the phone\n", t.port)
 			return 0
 		case 2:
-			fmt.Fprintf(t.errOut, "[dev-tunnel] %s\n", result.notice)
+			fmt.Fprintf(t.errOut, "[oneport-tunnel] %s\n", result.notice)
 			return 1
 		}
 
@@ -169,7 +169,7 @@ func (t *tunnel) once(ctx context.Context) int {
 }
 
 func (t *tunnel) watch(ctx context.Context) int {
-	fmt.Fprintln(t.out, "[dev-tunnel] watching for a device (Ctrl+C stops)")
+	fmt.Fprintln(t.out, "[oneport-tunnel] watching for a device (Ctrl+C stops)")
 	lastNotice := ""
 
 	for {
@@ -183,12 +183,12 @@ func (t *tunnel) watch(ctx context.Context) int {
 			if err := t.apply(ctx, result.serial); err == nil {
 				lastNotice = ""
 			} else if notice := err.Error(); notice != lastNotice {
-				fmt.Fprintf(t.errOut, "[dev-tunnel] %s\n", notice)
+				fmt.Fprintf(t.errOut, "[oneport-tunnel] %s\n", notice)
 				lastNotice = notice
 			}
 		default:
 			if result.notice != lastNotice {
-				fmt.Fprintf(t.errOut, "[dev-tunnel] %s\n", result.notice)
+				fmt.Fprintf(t.errOut, "[oneport-tunnel] %s\n", result.notice)
 				lastNotice = result.notice
 			}
 		}
@@ -246,7 +246,7 @@ func (t *tunnel) apply(ctx context.Context, serial string) error {
 		return fmt.Errorf("could not map %s: %w", serial, err)
 	}
 
-	fmt.Fprintf(t.out, "[dev-tunnel] %s mapped %s\n", serial, forward)
+	fmt.Fprintf(t.out, "[oneport-tunnel] %s mapped %s\n", serial, forward)
 	return nil
 }
 

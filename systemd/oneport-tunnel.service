@@ -1,10 +1,10 @@
 [Unit]
 Description=Map the dev proxy port onto a USB-connected Android phone
-After=dev-proxy.service
+After=oneport-proxy.service
 
 [Service]
 Type=simple
-ExecStart=%h/.local/bin/devhost tunnel --watch
+ExecStart=%h/.local/bin/oneport tunnel --watch
 Restart=on-failure
 RestartSec=2
 

@@ -25,16 +25,16 @@ import (
 var binary string
 
 func TestMain(m *testing.M) {
-	dir, err := os.MkdirTemp("", "devhost-e2e-")
+	dir, err := os.MkdirTemp("", "oneport-e2e-")
 	if err != nil {
 		panic(err)
 	}
-	binary = filepath.Join(dir, "devhost")
+	binary = filepath.Join(dir, "oneport")
 
-	build := exec.Command("go", "build", "-trimpath", "-o", binary, "./cmd/devhost")
+	build := exec.Command("go", "build", "-trimpath", "-o", binary, "./cmd/oneport")
 	build.Dir = filepath.Join("..", "..")
 	if output, err := build.CombinedOutput(); err != nil {
-		fmt.Fprintf(os.Stderr, "building devhost: %v\n%s", err, output)
+		fmt.Fprintf(os.Stderr, "building oneport: %v\n%s", err, output)
 		_ = os.RemoveAll(dir)
 		os.Exit(1)
 	}
@@ -179,7 +179,7 @@ func startProxyCommand(t *testing.T, command string, args []string, config map[s
 	writeJSON(t, path, config)
 
 	cmd := exec.Command(command, args...)
-	cmd.Env = withEnv(os.Environ(), map[string]string{"DEV_PROXY_CONFIG": path})
+	cmd.Env = withEnv(os.Environ(), map[string]string{"ONEPORT_CONFIG": path})
 	output := &syncBuffer{}
 	cmd.Stdout, cmd.Stderr = output, output
 	if err := cmd.Start(); err != nil {
@@ -235,7 +235,7 @@ func runProxy(t *testing.T, configPath string) (int, string) {
 	defer cancel()
 
 	cmd := exec.CommandContext(ctx, binary, "proxy")
-	cmd.Env = withEnv(os.Environ(), map[string]string{"DEV_PROXY_CONFIG": configPath})
+	cmd.Env = withEnv(os.Environ(), map[string]string{"ONEPORT_CONFIG": configPath})
 	output, err := cmd.CombinedOutput()
 	if err != nil {
 		var exit *exec.ExitError
@@ -398,7 +398,7 @@ func newAdbSandbox(t *testing.T) *adbSandbox {
 		env: map[string]string{
 			"PATH":           binDir + ":" + os.Getenv("PATH"),
 			"FAKE_ADB_STATE": stateDir,
-			"DEV_PROXY_PORT": "7357",
+			"ONEPORT_PORT":   "7357",
 		},
 	}
 }

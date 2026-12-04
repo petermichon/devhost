@@ -140,7 +140,7 @@ func TestTunnelHonoursDevProxyPort(t *testing.T) {
 	box := newAdbSandbox(t)
 	box.setDevices("PORT")
 
-	code, output := runTunnel(t, box.envWith(map[string]string{"DEV_PROXY_PORT": "4321"}))
+	code, output := runTunnel(t, box.envWith(map[string]string{"ONEPORT_PORT": "4321"}))
 
 	if code != 0 {
 		t.Fatalf("exit = %d\n%s", code, output)
@@ -176,7 +176,7 @@ func TestTunnelHelp(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit = %d", code)
 	}
-	if !strings.Contains(output, "Usage: dev-tunnel") {
+	if !strings.Contains(output, "Usage: oneport tunnel") {
 		t.Errorf("output = %q", output)
 	}
 }
@@ -196,8 +196,8 @@ func TestTunnelRejectsUnknownOption(t *testing.T) {
 
 func TestTunnelExplainsMissingAdb(t *testing.T) {
 	code, output := runTunnel(t, map[string]string{
-		"PATH":           t.TempDir(),
-		"DEV_PROXY_PORT": "7357",
+		"PATH":         t.TempDir(),
+		"ONEPORT_PORT": "7357",
 	})
 
 	if code != 1 {

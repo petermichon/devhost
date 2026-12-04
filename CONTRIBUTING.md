@@ -18,7 +18,7 @@ hardware- or browser-specific, update [docs/manual-qa.md](docs/manual-qa.md) too
 
 | path | role |
 |---|---|
-| `cmd/devhost/` | CLI entry point and subcommand dispatch |
+| `cmd/oneport/` | CLI entry point and subcommand dispatch |
 | `internal/proxy/` | host routing, reloads, header policy |
 | `internal/tunnel/` | `adb` discovery, selection and mapping |
 | `internal/config/` | `proxy.json` validation |

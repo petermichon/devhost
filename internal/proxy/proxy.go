@@ -19,7 +19,7 @@ import (
 	"syscall"
 	"time"
 
-	"devhost/internal/config"
+	"github.com/pxmr/oneport/internal/config"
 )
 
 var loopback = map[string]bool{
@@ -62,14 +62,14 @@ type handler struct {
 
 // Run starts the proxy and blocks until the process is signalled.
 func Run() int {
-	path := os.Getenv("DEV_PROXY_CONFIG")
+	path := os.Getenv("ONEPORT_CONFIG")
 	if path == "" {
 		path = defaultConfigPath()
 	}
 
 	cfg, err := config.Load(path)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "[dev-proxy] %v\n", err)
+		fmt.Fprintf(os.Stderr, "[oneport-proxy] %v\n", err)
 		return 1
 	}
 
@@ -81,7 +81,7 @@ func Run() int {
 
 	listener, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", s.listening))
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "[dev-proxy] %v\n", err)
+		fmt.Fprintf(os.Stderr, "[oneport-proxy] %v\n", err)
 		return 1
 	}
 
@@ -101,10 +101,10 @@ func Run() int {
 
 	go newConfigWatcher(path).watch(ctx, s, time.Second)
 
-	s.logf("[dev-proxy] http://127.0.0.1:%d\n%s\n", s.listening, s.describe())
+	s.logf("[oneport-proxy] http://127.0.0.1:%d\n%s\n", s.listening, s.describe())
 
 	if err := server.Serve(listener); err != nil && !errors.Is(err, http.ErrServerClosed) {
-		fmt.Fprintf(os.Stderr, "[dev-proxy] %v\n", err)
+		fmt.Fprintf(os.Stderr, "[oneport-proxy] %v\n", err)
 		return 1
 	}
 
@@ -116,7 +116,7 @@ func defaultConfigPath() string {
 	if err != nil {
 		return "proxy.json"
 	}
-	return filepath.Join(home, ".config", "dev", "proxy.json")
+	return filepath.Join(home, ".config", "oneport", "proxy.json")
 }
 
 func (s *state) route(hostHeader string) (int, bool) {
@@ -193,7 +193,7 @@ func (h *handler) reverse(target int) http.Handler {
 
 	return &httputil.ReverseProxy{
 		Transport: h.transport,
-		ErrorLog:  log.New(h.state.errOut, "[dev-proxy] ", 0),
+		ErrorLog:  log.New(h.state.errOut, "[oneport-proxy] ", 0),
 		Rewrite: func(pr *httputil.ProxyRequest) {
 			pr.Out.URL.Scheme = "http"
 			pr.Out.URL.Host = upstream
@@ -259,7 +259,7 @@ func (w *configWatcher) watch(ctx context.Context, s *state, interval time.Durat
 func (s *state) reload(path string) {
 	next, err := config.Load(path)
 	if err != nil {
-		s.errorf("[dev-proxy] config not reloaded: %v\n", err)
+		s.errorf("[oneport-proxy] config not reloaded: %v\n", err)
 		return
 	}
 
@@ -270,9 +270,9 @@ func (s *state) reload(path string) {
 
 	if next.Port != listening {
 		s.errorf(
-			"[dev-proxy] \"port\" is %d, but the proxy is listening on %d; restart dev-proxy to change it\n",
+			"[oneport-proxy] \"port\" is %d, but the proxy is listening on %d; restart oneport-proxy to change it\n",
 			next.Port, listening)
 	}
 
-	s.logf("[dev-proxy] reloaded\n%s\n", s.describe())
+	s.logf("[oneport-proxy] reloaded\n%s\n", s.describe())
 }
