@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">oneport replaces moving localhost ports with one stable hostname</title>
+  <desc id="desc">Three localhost ports mean three origins and reset storage. One app.localhost address keeps the same origin.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#09090b"/>
+      <stop offset="1" stop-color="#0c0c0f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.84" cy="0.18" r="0.55">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.12" cy="0.85" r="0.45">
+      <stop offset="0" stop-color="#4ade80" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#4ade80" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#ffffff" stroke-opacity="0.03"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="420" rx="24" fill="url(#bg)"/>
+  <rect width="1200" height="420" rx="24" fill="url(#glow)"/>
+  <rect width="1200" height="420" rx="24" fill="url(#glow2)"/>
+  <rect width="1200" height="420" rx="24" fill="url(#grid)"/>
+  <rect x="1" y="1" width="1198" height="418" rx="23" fill="none" stroke="#27272a"/>
+
+  <text x="64" y="88" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="46" font-weight="700" letter-spacing="-1.5" fill="#fafafa">oneport</text>
+  <text x="65" y="130" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" fill="#a1a1aa">Stable hostnames. One port. Laptop and phone.</text>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    <circle cx="74" cy="194" r="5" fill="#f87171"/>
+    <text x="94" y="200" font-size="20" fill="#a1a1aa">localhost:5173</text>
+
+    <circle cx="74" cy="249" r="5" fill="#f87171"/>
+    <text x="94" y="255" font-size="20" fill="#a1a1aa">localhost:5174</text>
+
+    <circle cx="74" cy="304" r="5" fill="#f87171"/>
+    <text x="94" y="310" font-size="20" fill="#a1a1aa">localhost:5175</text>
+  </g>
+  <text x="64" y="365" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#f87171">new port, new origin</text>
+
+  <line x1="560" y1="190" x2="560" y2="350" stroke="#27272a"/>
+
+  <rect x="600" y="215" width="520" height="68" rx="34" fill="#0f0f11" stroke="#3f3f46"/>
+  <path d="M622 243V238C622 234 625 231 629 231H633C637 231 640 234 640 238V243" fill="none" stroke="#4ade80" stroke-width="1.5"/>
+  <rect x="620" y="242" width="22" height="17" rx="3" fill="none" stroke="#4ade80" stroke-width="1.5"/>
+  <text x="654" y="257" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="22" fill="#67e8f9">app.localhost:7357</text>
+  <text x="600" y="330" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="#4ade80">same origin, every time</text>
+</svg>
