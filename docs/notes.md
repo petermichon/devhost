@@ -21,8 +21,9 @@ It reaches the proxy as `127.0.0.1`, so `http://127.0.0.1:7357` serves that app.
 ## Upstreams
 
 Bind each dev server to `127.0.0.1` on a fixed port (`--strictPort --host
-127.0.0.1`). The proxy connects to IPv4 loopback; a server listening only on
-`::1` will fail.
+127.0.0.1`). That can be your normal command or a separate script such as
+`npm run dev:host`; devhost only needs the port. The proxy connects to IPv4
+loopback; a server listening only on `::1` will fail.
 
 ## Localhost and the phone
 

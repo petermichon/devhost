@@ -13,7 +13,8 @@
 Vite hands each project the next free port: 5173, 5174, 5175. Restart a server,
 or let an agent do it, and the origin changes, so cookies, localStorage and
 service workers reset. devhost gives every app a fixed hostname on one port.
-The URL never changes and the project stays untouched.
+The URL never changes. There is no plugin or project config: the only contract
+is a dev server on a known port, from your normal script or a separate one.
 
 ```text
 http://app.localhost:7357 -> 127.0.0.1:5173
@@ -41,8 +42,8 @@ first run.
 }
 ```
 
-Start each dev server on its port, bound to `127.0.0.1`. Open
-`http://app.localhost:7357`.
+Start each dev server on its port, bound to `127.0.0.1`; use your usual command
+or a separate one such as `npm run dev:host`. Open `http://app.localhost:7357`.
 
 The same hostname works on a USB-connected phone. The tunnel starts with
 `--enable`; otherwise run `devhost tunnel --watch`.
