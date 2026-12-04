@@ -12,6 +12,17 @@ export const PROXY = path.join(ROOT, "proxy.mjs");
 export const TUNNEL = path.join(ROOT, "bin", "dev-tunnel");
 export const INSTALL = path.join(ROOT, "install.sh");
 
+/**
+ * Which proxy implementation to exercise. By default the Node one, but
+ * `DEVHOST_PROXY_BIN=/path/to/devhost` runs the Go build's `proxy` subcommand
+ * against exactly the same tests.
+ */
+function proxyCommand() {
+  const binary = process.env.DEVHOST_PROXY_BIN;
+  if (binary) return { command: binary, args: ["proxy"] };
+  return { command: process.execPath, args: [PROXY] };
+}
+
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function waitFor(
@@ -87,7 +98,8 @@ export async function startProxy(initial = {}) {
     const configPath = path.join(dir, "proxy.json");
     writeConfig(configPath, { port, ...initial });
 
-    const child = spawn(process.execPath, [PROXY], {
+    const { command, args } = proxyCommand();
+    const child = spawn(command, args, {
       env: { ...process.env, DEV_PROXY_CONFIG: configPath },
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -144,7 +156,8 @@ export async function startProxy(initial = {}) {
 /** Run the proxy once and resolve when it exits (used for startup failures). */
 export function runProxyProcess(configPath) {
   return new Promise((resolve) => {
-    const child = spawn(process.execPath, [PROXY], {
+    const { command, args } = proxyCommand();
+    const child = spawn(command, args, {
       env: { ...process.env, DEV_PROXY_CONFIG: configPath },
       stdio: ["ignore", "pipe", "pipe"],
     });

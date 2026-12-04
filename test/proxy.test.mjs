@@ -223,7 +223,10 @@ test("strips hop-by-hop headers in both directions", async (t) => {
 
   const seen = upstream.requests[0].headers;
   assert.equal(seen["x-hop"], undefined, "X-Hop was named in Connection and must not reach the upstream");
-  assert.equal(seen.te, undefined, "TE is hop-by-hop");
+  assert.ok(
+    seen.te === undefined || seen.te === "trailers",
+    "TE is hop-by-hop; only the RFC-permitted TE: trailers may be forwarded",
+  );
   assert.equal(seen["proxy-authorization"], undefined, "Proxy-Authorization is hop-by-hop");
   assert.equal(
     res.headers["x-up-hop"],
@@ -467,7 +470,7 @@ test("exits with an error when the listen port is taken", async (t) => {
   const { code, output } = await runProxyProcess(configPath);
 
   assert.notEqual(code, 0);
-  assert.match(output, /EADDRINUSE/);
+  assert.match(output, /EADDRINUSE|address already in use/i);
 });
 
 test("exits with an error when the config file is missing", async (t) => {
@@ -479,5 +482,5 @@ test("exits with an error when the config file is missing", async (t) => {
   const { code, output } = await runProxyProcess(configPath);
 
   assert.notEqual(code, 0);
-  assert.match(output, /ENOENT/);
+  assert.match(output, /ENOENT|no such file/i);
 });
