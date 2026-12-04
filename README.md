@@ -91,16 +91,15 @@ Open `http://unrom.localhost:7357` on either device.
 ## Test
 
 ```sh
-npm test            # go test + the black-box suite, ~20s
-npm run test:coverage
+go test ./...        # unit + end-to-end, ~20s
+go test -race ./...
+go test -cover ./...
 ```
 
-The runtime is Go, so the unit tests are `go test ./...`. The black-box suite is
-JavaScript (Node is a dev-only requirement): it builds `.bin/devhost`, spawns it
-against a temporary `proxy.json`, runs throwaway upstream HTTP/WebSocket
-servers, drives `devhost tunnel` through a fake `adb` on `PATH`, and installs
-into a throwaway `HOME`. Hardware and browser behaviour is covered by
-[docs/manual-qa.md](docs/manual-qa.md).
+Unit tests run the proxy and tunnel in-process. `test/e2e` builds the binary
+once and drives it like a user: real processes, a real `proxy.json`, a fake
+`adb` on `PATH`, and `install.sh` into a throwaway `HOME`. Hardware and browser
+behaviour is covered by [docs/manual-qa.md](docs/manual-qa.md).
 
 ## Layout
 
@@ -113,7 +112,7 @@ into a throwaway `HOME`. Hardware and browser behaviour is covered by
 | `internal/config/` | `proxy.json` loading and validation |
 | `systemd/` | optional user units |
 | `install.sh` | builds the binary, symlinks config and units |
-| `test/` | black-box acceptance tests |
+| `test/e2e/` | process-level tests for the binary and installer |
 | `docs/manual-qa.md` | hardware and browser checks the suite cannot automate |
 
 ## License

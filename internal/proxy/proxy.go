@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net"
 	"net/http"
 	"net/http/httputil"
@@ -46,6 +47,12 @@ func (s *state) logf(format string, args ...any) {
 
 func (s *state) errorf(format string, args ...any) {
 	fmt.Fprintf(s.errOut, format, args...)
+}
+
+func (s *state) listeningPort() int {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.listening
 }
 
 type handler struct {
@@ -92,7 +99,7 @@ func Run() int {
 		}
 	}()
 
-	go watchConfig(ctx, path, s, time.Second)
+	go newConfigWatcher(path).watch(ctx, s, time.Second)
 
 	s.logf("[dev-proxy] http://127.0.0.1:%d\n%s\n", s.listening, s.describe())
 
@@ -186,6 +193,7 @@ func (h *handler) reverse(target int) http.Handler {
 
 	return &httputil.ReverseProxy{
 		Transport: h.transport,
+		ErrorLog:  log.New(h.state.errOut, "[dev-proxy] ", 0),
 		Rewrite: func(pr *httputil.ProxyRequest) {
 			pr.Out.URL.Scheme = "http"
 			pr.Out.URL.Host = upstream
@@ -203,17 +211,25 @@ func (h *handler) reverse(target int) http.Handler {
 	}
 }
 
-func watchConfig(ctx context.Context, path string, s *state, interval time.Duration) {
-	var last time.Time
-	var size int64
-	missing := false
+// configWatcher polls a config file and reloads it on change.
+type configWatcher struct {
+	path    string
+	last    time.Time
+	size    int64
+	missing bool
+}
 
+func newConfigWatcher(path string) *configWatcher {
+	w := &configWatcher{path: path}
 	if info, err := os.Stat(path); err == nil {
-		last, size = info.ModTime(), info.Size()
+		w.last, w.size = info.ModTime(), info.Size()
 	} else {
-		missing = true
+		w.missing = true
 	}
+	return w
+}
 
+func (w *configWatcher) watch(ctx context.Context, s *state, interval time.Duration) {
 	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
 
@@ -224,18 +240,18 @@ func watchConfig(ctx context.Context, path string, s *state, interval time.Durat
 		case <-ticker.C:
 		}
 
-		info, err := os.Stat(path)
+		info, err := os.Stat(w.path)
 		if err != nil {
-			if !missing {
-				missing = true
-				s.reload(path)
+			if !w.missing {
+				w.missing = true
+				s.reload(w.path)
 			}
 			continue
 		}
-		if missing || !info.ModTime().Equal(last) || info.Size() != size {
-			missing = false
-			last, size = info.ModTime(), info.Size()
-			s.reload(path)
+		if w.missing || !info.ModTime().Equal(w.last) || info.Size() != w.size {
+			w.missing = false
+			w.last, w.size = info.ModTime(), info.Size()
+			s.reload(w.path)
 		}
 	}
 }

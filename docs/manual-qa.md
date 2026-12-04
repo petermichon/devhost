@@ -1,6 +1,6 @@
 # Manual QA
 
-The automated suite (`npm test`) runs the real proxy and a fake `adb`, so it
+The automated suite (`go test ./...`) runs the real proxy and a fake `adb`, so it
 covers routing, reloads, header hygiene, WebSockets and the tunnel's device
 selection. A few things genuinely need hardware, a browser or a user session.
 Run this list before a release that touches `internal/proxy` or `internal/tunnel`.
