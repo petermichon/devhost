@@ -12,6 +12,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/pxmr/oneport/internal/config"
 )
 
 const defaultPort = 9023
@@ -105,14 +107,10 @@ func Run(args []string) int {
 		}
 	}
 
-	port := defaultPort
-	if raw := os.Getenv("ONEPORT_PORT"); raw != "" {
-		value, err := strconv.Atoi(raw)
-		if err != nil || value < 1 || value > 65535 {
-			fmt.Fprintf(os.Stderr, "Invalid ONEPORT_PORT: %s\n", raw)
-			return 2
-		}
-		port = value
+	port, err := resolvePort()
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 2
 	}
 
 	if _, err := exec.LookPath("adb"); err != nil {
@@ -129,6 +127,23 @@ func Run(args []string) int {
 		return t.watch(ctx)
 	}
 	return t.once(ctx)
+}
+
+// resolvePort picks the proxy port: ONEPORT_PORT, then proxy.json, then the
+// compiled default.
+func resolvePort() (int, error) {
+	if raw := os.Getenv("ONEPORT_PORT"); raw != "" {
+		value, err := strconv.Atoi(raw)
+		if err != nil || value < 1 || value > 65535 {
+			return 0, fmt.Errorf("Invalid ONEPORT_PORT: %s", raw)
+		}
+		return value, nil
+	}
+
+	if cfg, err := config.Load(config.Path()); err == nil {
+		return cfg.Port, nil
+	}
+	return defaultPort, nil
 }
 
 func usage(w io.Writer) {

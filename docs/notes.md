@@ -13,7 +13,8 @@ from `proxy.example.json` on first run.
 
 Upstreams must be ports from 1 to 65535. An invalid entry is rejected and the
 previous config stays active. Changing `port` needs
-`systemctl --user restart oneport-proxy`.
+`systemctl --user restart oneport-proxy oneport-tunnel`; the tunnel reads the
+same file. `ONEPORT_PORT` overrides the port for the tunnel if you need it.
 
 `"phone"` is for mobile tooling that can only address an IP (Tauri's `--host`).
 It reaches the proxy as `127.0.0.1`, so `http://127.0.0.1:9023` serves that app.

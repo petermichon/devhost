@@ -12,7 +12,6 @@ import (
 	"net/http/httputil"
 	"os"
 	"os/signal"
-	"path/filepath"
 	"sort"
 	"strings"
 	"sync"
@@ -62,10 +61,7 @@ type handler struct {
 
 // Run starts the proxy and blocks until the process is signalled.
 func Run() int {
-	path := os.Getenv("ONEPORT_CONFIG")
-	if path == "" {
-		path = defaultConfigPath()
-	}
+	path := config.Path()
 
 	cfg, err := config.Load(path)
 	if err != nil {
@@ -109,14 +105,6 @@ func Run() int {
 	}
 
 	return 0
-}
-
-func defaultConfigPath() string {
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return "proxy.json"
-	}
-	return filepath.Join(home, ".config", "oneport", "proxy.json")
 }
 
 func (s *state) route(hostHeader string) (int, bool) {

@@ -3,6 +3,8 @@ package tunnel
 import (
 	"bytes"
 	"context"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -361,4 +363,48 @@ func TestWatchWaitsForMissingSerial(t *testing.T) {
 	case <-time.After(2 * time.Second):
 		t.Fatal("watch did not stop on cancellation")
 	}
+}
+
+func TestResolvePort(t *testing.T) {
+	t.Run("env wins", func(t *testing.T) {
+		t.Setenv("ONEPORT_PORT", "4321")
+		t.Setenv("ONEPORT_CONFIG", filepath.Join(t.TempDir(), "missing.json"))
+
+		port, err := resolvePort()
+		if err != nil || port != 4321 {
+			t.Fatalf("resolvePort = (%d, %v), want (4321, nil)", port, err)
+		}
+	})
+
+	t.Run("config", func(t *testing.T) {
+		path := filepath.Join(t.TempDir(), "proxy.json")
+		if err := os.WriteFile(path, []byte(`{"port":5123}`), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		t.Setenv("ONEPORT_CONFIG", path)
+		t.Setenv("ONEPORT_PORT", "")
+
+		port, err := resolvePort()
+		if err != nil || port != 5123 {
+			t.Fatalf("resolvePort = (%d, %v), want (5123, nil)", port, err)
+		}
+	})
+
+	t.Run("fallback", func(t *testing.T) {
+		t.Setenv("ONEPORT_CONFIG", filepath.Join(t.TempDir(), "missing.json"))
+		t.Setenv("ONEPORT_PORT", "")
+
+		port, err := resolvePort()
+		if err != nil || port != defaultPort {
+			t.Fatalf("resolvePort = (%d, %v), want (%d, nil)", port, err, defaultPort)
+		}
+	})
+
+	t.Run("invalid env", func(t *testing.T) {
+		t.Setenv("ONEPORT_PORT", "nope")
+
+		if _, err := resolvePort(); err == nil {
+			t.Fatal("expected an error")
+		}
+	})
 }

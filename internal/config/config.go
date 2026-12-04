@@ -5,9 +5,27 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 )
+
+// Path returns the config file to load, honoring ONEPORT_CONFIG.
+func Path() string {
+	if path := os.Getenv("ONEPORT_CONFIG"); path != "" {
+		return path
+	}
+	return DefaultPath()
+}
+
+// DefaultPath returns ~/.config/oneport/proxy.json.
+func DefaultPath() string {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "proxy.json"
+	}
+	return filepath.Join(home, ".config", "oneport", "proxy.json")
+}
 
 // Config is the validated contents of proxy.json.
 type Config struct {
