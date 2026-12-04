@@ -22,23 +22,32 @@
   <a href="#development">Development</a>
 </p>
 
-`http://app.localhost:7357` is the same address on the laptop and on the phone.
-Apps keep root-relative URLs, HMR works through the proxy, and no upstream port
-ever appears in the address bar.
+Vite gives each project the next free port: 5173, then 5174, then 5175. Restart
+a server, or let an agent start and stop one, and the address changes. The port
+is part of the origin, so cookies, localStorage, IndexedDB, service workers and
+cache end up on the wrong app or reset.
+
+devhost gives every app a stable hostname on one proxy port. The upstream port
+is an implementation detail:
 
 ```text
 http://app.localhost:7357    -> 127.0.0.1:5200
 http://admin.localhost:7357  -> 127.0.0.1:5210
 ```
 
+`http://app.localhost:7357` is the same origin on the laptop and on the phone.
+Point devhost at the port the app already listens on, and the hostname stays
+put.
+
 ## Why
 
-- **One port.** A single proxy listens on `127.0.0.1:7357`; every project gets a
-  hostname instead of a port.
-- **One mapping.** `adb reverse tcp:7357` exposes every configured app to the
-  phone at once, with no per-app tunnels.
-- **No rewriting.** The original `Host` header reaches the dev server, so Vite,
-  Next and friends can still tell apps apart.
+- **Stable origin.** Cookies, storage, service workers and cache key off the
+  hostname, not the upstream port.
+- **One port, one mapping.** A single proxy on `127.0.0.1:7357`; one
+  `adb reverse` exposes every app to the phone.
+- **Project untouched.** No plugin and no per-project config, just a port in
+  `proxy.json`.
+- **Host header preserved.** Vite, Next and friends can still tell apps apart.
 - **One binary.** Dependency-free Go, hot reloads `proxy.json`, no runtime to
   install.
 
