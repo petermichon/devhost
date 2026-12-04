@@ -1,39 +1,69 @@
-# devhost
+<p align="center">
+  <img src="docs/assets/hero.svg" alt="devhost — one port and one hostname per app, on the laptop and a USB-connected phone" width="100%">
+</p>
 
-One port and one hostname per app, for every project on this machine — on the
-laptop and on a USB-connected phone.
+<h1 align="center">devhost</h1>
 
-```
+<p align="center">
+  One port and one hostname per app — on your laptop and a USB-connected phone.
+</p>
+
+<p align="center">
+  <a href="https://github.com/pxmr/devhost/actions/workflows/ci.yml"><img src="https://github.com/pxmr/devhost/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="go.mod"><img src="https://img.shields.io/github/go-mod/go-version/pxmr/devhost" alt="Go version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/pxmr/devhost" alt="License"></a>
+</p>
+
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#add-an-app">Add an app</a> ·
+  <a href="#use">Use</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#development">Development</a>
+</p>
+
+`http://unrom.localhost:7357` is the same address on the laptop and on the phone.
+Apps keep root-relative URLs, HMR works through the proxy, and no upstream port
+ever appears in the address bar.
+
+```text
 http://unrom.localhost:7357      -> 127.0.0.1:5200
-http://hardvoxel.localhost:7357  -> 127.0.0.1:5173
+http://hardvoxel.localhost:7357  -> 127.0.0.1:5210
         ▲                                   ▲
         └──────── adb reverse tcp:7357 ─────┘
                  one mapping, all apps
 ```
 
-The phone reaches the same URLs as the desktop because only the proxy port is
-mapped over the cable. Apps keep root-relative URLs, HMR works through the
-proxy, and no upstream port ever appears in an address.
+## Why
+
+- **One port.** A single proxy listens on `127.0.0.1:7357`; every project gets a
+  hostname instead of a port.
+- **One mapping.** `adb reverse tcp:7357` exposes every configured app to the
+  phone at once — no per-app tunnels.
+- **No rewriting.** The original `Host` header reaches the dev server, so Vite,
+  Next and friends can still tell apps apart.
+- **One binary.** Dependency-free Go, hot reloads `proxy.json`, no runtime to
+  install.
 
 ## Install
 
+Requires Go 1.23+ and, for the phone, the Android platform tools (`adb`).
+
 ```sh
-./install.sh            # build the binary, symlink config and user units
-./install.sh --enable   # also run them as user services, now and at login
+git clone https://github.com/pxmr/devhost.git
+cd devhost
+./install.sh            # build ~/.local/bin/devhost, link config and units
+./install.sh --enable   # start dev-proxy and dev-tunnel as user services
 ```
 
-The repository stays the source of truth for `proxy.json` and the units:
-`~/.config/dev` becomes a symlink to this checkout, so editing `proxy.json` here
-is the only config step. The binary is built from this checkout into
-`~/.local/bin/devhost`; re-run `./install.sh` after pulling Go changes. Go is
-required to build it.
+`~/.config/dev` points at this checkout, so `proxy.json` here is the only
+config. Re-run `./install.sh` after pulling Go changes.
 
 ## Add an app
 
 Edit `proxy.json` — the proxy reloads it within a second. Changing `port`
-itself needs a restart (`systemctl --user restart dev-proxy`); the proxy says so
-in its log. Upstreams must be ports (1–65535); an invalid entry is rejected and
-the previous config stays active.
+itself needs a restart (`systemctl --user restart dev-proxy`); the proxy says
+so in its log.
 
 ```json
 {
@@ -41,79 +71,89 @@ the previous config stays active.
   "phone": 5220,
   "apps": {
     "unrom.localhost": 5200,
-    "hardvoxel.localhost": 5173
+    "hardvoxel.localhost": 5210
   }
 }
 ```
+
+Upstreams must be ports (1–65535). An invalid entry is rejected and the
+previous config stays active. Give each project a fixed upstream port and bind
+loopback IPv4 explicitly (`--strictPort --host 127.0.0.1`); the proxy connects
+to `127.0.0.1`, so a server listening only on `::1` would fail.
 
 `"phone"` nominates the upstream served on the bare-IP address: mobile tooling
 that can only address an IP (Tauri's `--host`) arrives as `127.0.0.1` over the
 tunnel, so it cannot be routed by hostname. `http://127.0.0.1:7357` then serves
 that app on either device; change the value to test a different project.
 
-Give each project a fixed upstream port and bind loopback IPv4 explicitly
-(`--strictPort --host 127.0.0.1`); the proxy connects to `127.0.0.1`, so a
-server listening only on `::1` would fail. The port stays private; the hostname
-is the address.
-
 ## Use
 
 ```sh
-devhost proxy      # start the proxy (or: systemctl --user start dev-proxy)
-# `dev-proxy` is an alias for the same thing.
+devhost proxy            # start the proxy (or: systemctl --user start dev-proxy)
+devhost tunnel --watch   # map tcp:7357, re-applying across USB reconnects
 
 # in a project
 npm run dev        # plain dev server, no proxy
 npm run dev:host   # proxied mode: fixed upstream port, loopback only
-
-# phone, over USB, once per connection
-devhost tunnel         # waits for the device, maps tcp:7357, exits
-devhost tunnel --watch # keeps it mapped across reconnects
-# `dev-tunnel` is an alias for the same thing.
 ```
 
-Open `http://unrom.localhost:7357` on either device.
+`dev-proxy` and `dev-tunnel` are aliases for the same binary. Open
+`http://unrom.localhost:7357` on either device.
 
-## Notes
+## How it works
 
-- `*.localhost` is reserved for loopback (RFC 6761) and is a secure context, so
-  service workers and the rest work over plain HTTP.
-- Chromium resolves `*.localhost` itself, including on Android. The Android
-  **system** resolver does not, so `curl`, native apps and WebViews on the phone
-  need the upstream port mapped separately (`adb reverse tcp:5200 tcp:5200`).
-- `adb reverse` mappings are per device and are lost when the cable is
-  unplugged; use `dev-tunnel --watch` or the user service.
-- `adb reverse` binds as the phone's shell user, so privileged ports (80, 443)
-  are unavailable without root. Hence one high port.
-- The proxy is a single point of failure by design: one address space, one
-  process to manage.
+```mermaid
+flowchart LR
+  B["Browser / phone<br/>*.localhost:7357"] --> P["devhost proxy<br/>127.0.0.1:7357"]
+  P --> A["unrom<br/>127.0.0.1:5200"]
+  P --> C["hardvoxel<br/>127.0.0.1:5210"]
+  P --> D["phone app<br/>127.0.0.1:5220"]
+```
 
-## Test
+Only the proxy port is bridged to the phone:
 
 ```sh
-go test ./...        # unit + end-to-end, ~20s
+adb reverse tcp:7357 tcp:7357
+```
+
+`*.localhost` is reserved for loopback (RFC 6761) and is a secure context, so
+service workers and the rest work over plain HTTP. Chromium resolves
+`*.localhost` itself, including on Android. The Android **system** resolver does
+not, so `curl`, native apps and WebViews on the phone need the upstream port
+mapped separately (`adb reverse tcp:5200 tcp:5200`).
+
+`adb reverse` mappings are per device and are lost when the cable is unplugged;
+use `devhost tunnel --watch` or the user service. They bind as the phone's shell
+user, so privileged ports (80, 443) are unavailable without root — hence one
+high port. The proxy is a single point of failure by design: one address space,
+one process to manage.
+
+## Configuration
+
+| key | meaning |
+|---|---|
+| `port` | proxy port (default `7357`) |
+| `phone` | upstream served for bare loopback addresses |
+| `apps` | map of `hostname → upstream port` |
+
+## Development
+
+```sh
+go test ./...        # unit + end-to-end
 go test -race ./...
 go test -cover ./...
 ```
 
-Unit tests run the proxy and tunnel in-process. `test/e2e` builds the binary
-once and drives it like a user: real processes, a real `proxy.json`, a fake
-`adb` on `PATH`, and `install.sh` into a throwaway `HOME`. Hardware and browser
-behaviour is covered by [docs/manual-qa.md](docs/manual-qa.md).
+The proxy and tunnel are tested in-process. `test/e2e` builds the binary once
+and drives it as a user would, including `install.sh` and the systemd units.
+Hardware and browser behaviour is covered by the
+[manual QA checklist](docs/manual-qa.md).
 
-## Layout
+## Contributing
 
-| path | role |
-|---|---|
-| `proxy.json` | the registry: proxy port, host → upstream port |
-| `cmd/devhost/` | CLI entry point: `proxy` and `tunnel` subcommands |
-| `internal/proxy/` | HTTP/WebSocket host-routing proxy |
-| `internal/tunnel/` | `adb` device discovery, selection and mapping |
-| `internal/config/` | `proxy.json` loading and validation |
-| `systemd/` | optional user units |
-| `install.sh` | builds the binary, symlinks config and units |
-| `test/e2e/` | process-level tests for the binary and installer |
-| `docs/manual-qa.md` | hardware and browser checks the suite cannot automate |
+Issues and PRs are welcome. Run `gofmt -l .`, `go vet ./...` and
+`go test -race ./...` before opening a pull request. See
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
