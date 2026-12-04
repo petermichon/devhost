@@ -12,7 +12,7 @@ go test -race ./...
 ```
 
 Keep changes focused. If behaviour changes, update `README.md`; for anything
-hardware- or browser-specific, update `docs/manual-qa.md` too.
+hardware- or browser-specific, update [docs/manual-qa.md](docs/manual-qa.md) too.
 
 ## Where things live
 
