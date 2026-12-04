@@ -28,7 +28,10 @@ this checkout, so editing `proxy.json` here is the only config step and
 
 ## Add an app
 
-Edit `proxy.json` — the proxy reloads it within a second:
+Edit `proxy.json` — the proxy reloads it within a second. Changing `port`
+itself needs a restart (`systemctl --user restart dev-proxy`); the proxy says so
+in its log. Upstreams must be ports (1–65535); an invalid entry is rejected and
+the previous config stays active.
 
 ```json
 {
@@ -81,6 +84,19 @@ Open `http://unrom.localhost:7357` on either device.
 - The proxy is a single point of failure by design: one address space, one
   process to manage.
 
+## Test
+
+```sh
+npm test            # proxy, tunnel and install.sh, ~20s, no dependencies
+npm run test:coverage
+```
+
+The suite is black-box: it spawns the real proxy against a temporary
+`proxy.json`, runs throwaway upstream HTTP/WebSocket servers, drives
+`bin/dev-tunnel` through a fake `adb` on `PATH`, and installs into a throwaway
+`HOME`. Hardware and browser behaviour is covered by
+[docs/manual-qa.md](docs/manual-qa.md).
+
 ## Layout
 
 | path | role |
@@ -91,6 +107,8 @@ Open `http://unrom.localhost:7357` on either device.
 | `bin/dev-tunnel` | maps the proxy port onto a USB-connected phone |
 | `systemd/` | optional user units |
 | `install.sh` | symlinks everything into place |
+| `test/` | black-box tests for the proxy and the tunnel helper |
+| `docs/manual-qa.md` | hardware and browser checks the suite cannot automate |
 
 ## License
 

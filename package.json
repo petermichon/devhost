@@ -1,0 +1,10 @@
+{
+  "name": "devhost",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Host-routing dev proxy and USB tunnel",
+  "scripts": {
+    "test": "node --test --test-timeout=30000 test/proxy.test.mjs test/tunnel.test.mjs test/install.test.mjs",
+    "test:coverage": "node --test --experimental-test-coverage --test-timeout=30000 test/proxy.test.mjs test/tunnel.test.mjs test/install.test.mjs"
+  }
+}
