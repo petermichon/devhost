@@ -106,9 +106,16 @@ function toolchain(commands) {
   return dir;
 }
 
+function tunnelCommand(args) {
+  const binary = process.env.DEVHOST_TUNNEL_BIN;
+  if (binary) return { command: binary, args: ["tunnel", ...args] };
+  return { command: TUNNEL, args };
+}
+
 function run(env, args = []) {
+  const { command, args: argv } = tunnelCommand(args);
   return new Promise((resolve) => {
-    const child = spawn(TUNNEL, args, { env });
+    const child = spawn(command, argv, { env });
     let output = "";
     child.stdout.on("data", (data) => (output += data));
     child.stderr.on("data", (data) => (output += data));
@@ -117,7 +124,8 @@ function run(env, args = []) {
 }
 
 function watch(env) {
-  const child = spawn(TUNNEL, ["--watch"], { env });
+  const { command, args } = tunnelCommand(["--watch"]);
+  const child = spawn(command, args, { env });
   let output = "";
   child.stdout.on("data", (data) => (output += data));
   child.stderr.on("data", (data) => (output += data));
