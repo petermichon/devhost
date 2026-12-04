@@ -25,25 +25,46 @@ import { fileURLToPath } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CONFIG_PATH = process.env.DEV_PROXY_CONFIG ?? join(HERE, "proxy.json");
 
+function validPort(value, label) {
+  const port = Number(value);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error(`${label} is not a valid port: ${JSON.stringify(value)}`);
+  }
+  return port;
+}
+
 function load() {
   const config = JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8"));
-  const port = Number(config.port ?? 7357);
+  const port = validPort(config.port ?? 7357, '"port"');
   const apps = new Map();
   for (const [host, upstream] of Object.entries(config.apps ?? {})) {
-    apps.set(host.toLowerCase(), Number(upstream));
+    apps.set(
+      host.toLowerCase(),
+      validPort(upstream, `apps[${JSON.stringify(host)}]`),
+    );
   }
-  const phone = config.phone === undefined ? undefined : Number(config.phone);
+  const phone =
+    config.phone === undefined ? undefined : validPort(config.phone, '"phone"');
   return { port, apps, phone };
 }
 
 let config = load();
+let listeningPort = config.port;
 
 const LOOPBACK = new Set(["127.0.0.1", "localhost", "::1", "0.0.0.0"]);
 
+function hostOnly(hostHeader) {
+  const raw = String(hostHeader ?? "").trim().toLowerCase();
+  if (raw.startsWith("[")) {
+    const end = raw.indexOf("]");
+    if (end !== -1) return raw.slice(1, end);
+  }
+  const colon = raw.indexOf(":");
+  return colon === -1 ? raw : raw.slice(0, colon);
+}
+
 function upstreamFor(hostHeader) {
-  const host = String(hostHeader ?? "")
-    .split(":")[0]
-    .toLowerCase();
+  const host = hostOnly(hostHeader);
   const mapped = config.apps.get(host);
   if (mapped !== undefined) return mapped;
   // Mobile tooling that can only address an IP (Tauri's `--host`) reaches the
@@ -55,13 +76,39 @@ function upstreamFor(hostHeader) {
 
 function describe() {
   const apps = [...config.apps]
-    .map(([host, port]) => `  http://${host}:${config.port}  ->  127.0.0.1:${port}`)
+    .map(([host, port]) => `  http://${host}:${listeningPort}  ->  127.0.0.1:${port}`)
     .join("\n");
   const phone =
     config.phone === undefined
       ? ""
-      : `\n  http://127.0.0.1:${config.port} (phone)  ->  127.0.0.1:${config.phone}`;
+      : `\n  http://127.0.0.1:${listeningPort} (phone)  ->  127.0.0.1:${config.phone}`;
   return apps + phone;
+}
+
+const HOP_BY_HOP = new Set([
+  "connection",
+  "proxy-connection",
+  "keep-alive",
+  "te",
+  "trailer",
+  "transfer-encoding",
+  "upgrade",
+  "proxy-authenticate",
+  "proxy-authorization",
+]);
+
+/** Drop headers that only apply to a single hop, plus anything named in Connection. */
+function stripHopByHop(headers) {
+  const drop = new Set(HOP_BY_HOP);
+  for (const token of String(headers.connection ?? "").split(",")) {
+    const name = token.trim().toLowerCase();
+    if (name) drop.add(name);
+  }
+  const kept = {};
+  for (const [name, value] of Object.entries(headers)) {
+    if (!drop.has(name.toLowerCase())) kept[name] = value;
+  }
+  return kept;
 }
 
 const server = http.createServer((req, res) => {
@@ -78,13 +125,30 @@ const server = http.createServer((req, res) => {
       port: upstream,
       method: req.method,
       path: req.url,
-      headers: req.headers,
+      headers: stripHopByHop(req.headers),
     },
     (response) => {
-      res.writeHead(response.statusCode ?? 502, response.headers);
+      res.writeHead(
+        response.statusCode ?? 502,
+        stripHopByHop(response.headers),
+      );
+
+      // If the upstream aborts mid-body, `pipe` does not close the client on
+      // its own; without this the request hangs until the client gives up.
+      const drop = () => {
+        if (!res.writableEnded) res.destroy();
+        proxied.destroy();
+      };
+      response.on("error", drop);
+      response.on("aborted", drop);
+
       response.pipe(res);
     },
   );
+
+  res.on("close", () => {
+    if (!proxied.destroyed) proxied.destroy();
+  });
 
   proxied.on("error", (error) => {
     if (res.headersSent) {
@@ -128,14 +192,25 @@ process.on("SIGINT", () => process.exit(130));
 process.on("SIGTERM", () => process.exit(143));
 
 fs.watchFile(CONFIG_PATH, { interval: 1000 }, () => {
+  let next;
   try {
-    config = load();
-    console.log(`[dev-proxy] reloaded\n${describe()}`);
+    next = load();
   } catch (error) {
     console.error(`[dev-proxy] config not reloaded: ${error.message}`);
+    return;
   }
+
+  if (next.port !== listeningPort) {
+    console.warn(
+      `[dev-proxy] "port" is ${next.port}, but the proxy is listening on ` +
+        `${listeningPort}; restart dev-proxy to change it`,
+    );
+  }
+
+  config = next;
+  console.log(`[dev-proxy] reloaded\n${describe()}`);
 });
 
-server.listen(config.port, "127.0.0.1", () => {
-  console.log(`[dev-proxy] http://127.0.0.1:${config.port}\n${describe()}`);
+server.listen(listeningPort, "127.0.0.1", () => {
+  console.log(`[dev-proxy] http://127.0.0.1:${listeningPort}\n${describe()}`);
 });
