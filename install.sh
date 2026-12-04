@@ -25,6 +25,11 @@ if [[ -e "$CONFIG_DIR" && ! -L "$CONFIG_DIR" ]]; then
   exit 1
 fi
 
+if [[ ! -e "$ROOT/proxy.json" ]]; then
+  cp "$ROOT/proxy.example.json" "$ROOT/proxy.json"
+  echo "created $ROOT/proxy.json from proxy.example.json"
+fi
+
 (cd "$ROOT" && go build -trimpath -o "$BIN_DIR/devhost" ./cmd/devhost)
 
 ln -sfn "$ROOT" "$CONFIG_DIR"

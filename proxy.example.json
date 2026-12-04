@@ -1,0 +1,8 @@
+{
+  "port": 7357,
+  "phone": 5220,
+  "apps": {
+    "app.localhost": 5200,
+    "admin.localhost": 5210
+  }
+}

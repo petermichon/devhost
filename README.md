@@ -53,14 +53,16 @@ cd devhost
 ./install.sh --enable   # start dev-proxy and dev-tunnel as user services
 ```
 
-`~/.config/dev` points at this checkout, so `proxy.json` here is the only
-config. Re-run `./install.sh` after pulling Go changes.
+`~/.config/dev` points at this checkout. `proxy.json` is local and gitignored:
+`install.sh` creates it from `proxy.example.json` on first run, then it is yours
+to edit. Re-run `./install.sh` after pulling Go changes.
 
 ## Add an app
 
 Edit `proxy.json`; the proxy reloads it within a second. Changing `port`
 itself needs a restart (`systemctl --user restart dev-proxy`); the proxy says
-so in its log.
+so in its log. `proxy.example.json` is the tracked template; on a fresh
+checkout, `install.sh` copies it to `proxy.json`.
 
 ```json
 {
@@ -132,6 +134,20 @@ one process to manage.
 | `port` | proxy port (default `7357`) |
 | `phone` | upstream served for bare loopback addresses |
 | `apps` | map of `hostname → upstream port` |
+
+## Layout
+
+| path | role |
+|---|---|
+| `proxy.example.json` | generic template, copied to `proxy.json` on install |
+| `proxy.json` | your local registry (gitignored) |
+| `cmd/devhost/` | CLI entry point: `proxy` and `tunnel` subcommands |
+| `internal/proxy/` | HTTP/WebSocket host-routing proxy |
+| `internal/tunnel/` | `adb` discovery, selection and mapping |
+| `internal/config/` | `proxy.json` validation |
+| `test/e2e/` | process-level tests for the binary and installer |
+| `systemd/` | optional user units |
+| `install.sh` | builds the binary, seeds config, links units |
 
 ## Development
 

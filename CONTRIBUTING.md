@@ -24,6 +24,7 @@ hardware- or browser-specific, update `docs/manual-qa.md` too.
 | `internal/config/` | `proxy.json` validation |
 | `test/e2e/` | built binary, installer and unit-file tests |
 | `systemd/` | user units |
+| `proxy.example.json` | template for the gitignored local `proxy.json` |
 
 ## Tests
 

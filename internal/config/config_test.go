@@ -1,6 +1,8 @@
 package config
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -84,5 +86,25 @@ func TestParseRejectsInvalidPorts(t *testing.T) {
 func TestParseInvalidJSON(t *testing.T) {
 	if _, err := Parse([]byte(`{`)); err == nil {
 		t.Fatal("expected an error")
+	}
+}
+
+func TestExampleConfigParses(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join("..", "..", "proxy.example.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := Parse(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Port != 7357 {
+		t.Errorf("port = %d, want 7357", cfg.Port)
+	}
+	if cfg.Phone == nil || *cfg.Phone != 5220 {
+		t.Errorf("phone = %v, want 5220", cfg.Phone)
+	}
+	if len(cfg.Apps) != 2 {
+		t.Errorf("apps = %v, want 2 entries", cfg.Apps)
 	}
 }

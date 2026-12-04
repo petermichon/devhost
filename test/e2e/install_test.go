@@ -80,6 +80,11 @@ func TestInstallBuildsAndSymlinks(t *testing.T) {
 		t.Error("binary is not executable")
 	}
 
+	configPath := filepath.Join(home, ".config", "dev", "proxy.json")
+	if _, err := os.Stat(configPath); err != nil {
+		t.Errorf("install did not seed proxy.json: %v", err)
+	}
+
 	if got, want := evalSymlinks(t, filepath.Join(home, ".config", "dev")), repoRoot(t); got != want {
 		t.Errorf(".config/dev -> %s, want %s", got, want)
 	}
