@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="docs/assets/hero.svg" alt="devhost — one port and one hostname per app, on the laptop and a USB-connected phone" width="100%">
+  <img src="docs/assets/hero.svg" alt="devhost: one port and one hostname per app, on the laptop and a USB-connected phone" width="100%">
 </p>
 
 <h1 align="center">devhost</h1>
 
 <p align="center">
-  One port and one hostname per app — on your laptop and a USB-connected phone.
+  One port and one hostname per app, on your laptop and a USB-connected phone.
 </p>
 
 <p align="center">
@@ -39,7 +39,7 @@ http://hardvoxel.localhost:7357  -> 127.0.0.1:5210
 - **One port.** A single proxy listens on `127.0.0.1:7357`; every project gets a
   hostname instead of a port.
 - **One mapping.** `adb reverse tcp:7357` exposes every configured app to the
-  phone at once — no per-app tunnels.
+  phone at once, with no per-app tunnels.
 - **No rewriting.** The original `Host` header reaches the dev server, so Vite,
   Next and friends can still tell apps apart.
 - **One binary.** Dependency-free Go, hot reloads `proxy.json`, no runtime to
@@ -61,7 +61,7 @@ config. Re-run `./install.sh` after pulling Go changes.
 
 ## Add an app
 
-Edit `proxy.json` — the proxy reloads it within a second. Changing `port`
+Edit `proxy.json`; the proxy reloads it within a second. Changing `port`
 itself needs a restart (`systemctl --user restart dev-proxy`); the proxy says
 so in its log.
 
@@ -76,7 +76,7 @@ so in its log.
 }
 ```
 
-Upstreams must be ports (1–65535). An invalid entry is rejected and the
+Upstreams must be ports from 1 to 65535. An invalid entry is rejected and the
 previous config stays active. Give each project a fixed upstream port and bind
 loopback IPv4 explicitly (`--strictPort --host 127.0.0.1`); the proxy connects
 to `127.0.0.1`, so a server listening only on `::1` would fail.
@@ -124,8 +124,8 @@ mapped separately (`adb reverse tcp:5200 tcp:5200`).
 
 `adb reverse` mappings are per device and are lost when the cable is unplugged;
 use `devhost tunnel --watch` or the user service. They bind as the phone's shell
-user, so privileged ports (80, 443) are unavailable without root — hence one
-high port. The proxy is a single point of failure by design: one address space,
+user, so privileged ports (80, 443) are unavailable without root, hence one high
+port. The proxy is a single point of failure by design: one address space,
 one process to manage.
 
 ## Configuration
