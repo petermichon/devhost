@@ -12,8 +12,8 @@ func TestParseDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Port != 7357 {
-		t.Errorf("default port = %d, want 7357", cfg.Port)
+	if cfg.Port != 9023 {
+		t.Errorf("default port = %d, want 9023", cfg.Port)
 	}
 	if cfg.Phone != nil {
 		t.Errorf("default phone = %v, want nil", cfg.Phone)
@@ -51,8 +51,8 @@ func TestParseNullPortUsesDefault(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Port != 7357 {
-		t.Errorf("port = %d, want 7357", cfg.Port)
+	if cfg.Port != 9023 {
+		t.Errorf("port = %d, want 9023", cfg.Port)
 	}
 }
 
@@ -98,13 +98,13 @@ func TestExampleConfigParses(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Port != 7357 {
-		t.Errorf("port = %d, want 7357", cfg.Port)
+	if cfg.Port != 9023 {
+		t.Errorf("port = %d, want 9023", cfg.Port)
 	}
-	if cfg.Phone == nil || *cfg.Phone != 5220 {
-		t.Errorf("phone = %v, want 5220", cfg.Phone)
+	if cfg.Phone == nil || *cfg.Phone != 8023 {
+		t.Errorf("phone = %v, want 8023", cfg.Phone)
 	}
-	if len(cfg.Apps) != 2 {
-		t.Errorf("apps = %v, want 2 entries", cfg.Apps)
+	if len(cfg.Apps) != 3 {
+		t.Errorf("apps = %v, want 3 entries", cfg.Apps)
 	}
 }

@@ -14,7 +14,7 @@ import (
 	"time"
 )
 
-const defaultPort = 7357
+const defaultPort = 9023
 
 // adb is the slice of the Android platform tools this package needs.
 type adb interface {

@@ -38,7 +38,7 @@ func Parse(data []byte) (*Config, error) {
 		return nil, err
 	}
 
-	cfg := &Config{Port: 7357, Apps: make(map[string]int)}
+	cfg := &Config{Port: 9023, Apps: make(map[string]int)}
 
 	// `"port": null` means "use the default", matching the previous proxy.
 	if len(raw.Port) > 0 && string(raw.Port) != "null" {
