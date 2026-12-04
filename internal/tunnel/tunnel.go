@@ -4,6 +4,7 @@ package tunnel
 import (
 	"context"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"os/signal"
@@ -15,9 +16,69 @@ import (
 
 const defaultPort = 7357
 
+// adb is the slice of the Android platform tools this package needs.
+type adb interface {
+	devices(ctx context.Context) ([]string, error)
+	reverseList(ctx context.Context, serial string) (string, error)
+	reverse(ctx context.Context, serial, forward string) error
+}
+
+type execAdb struct{}
+
+func (execAdb) devices(ctx context.Context) ([]string, error) {
+	output, err := exec.CommandContext(ctx, "adb", "devices").Output()
+	if err != nil {
+		return nil, err
+	}
+	return parseDevices(string(output)), nil
+}
+
+func (execAdb) reverseList(ctx context.Context, serial string) (string, error) {
+	output, err := exec.CommandContext(ctx, "adb", "-s", serial, "reverse", "--list").Output()
+	return string(output), err
+}
+
+func (execAdb) reverse(ctx context.Context, serial, forward string) error {
+	_, err := exec.CommandContext(ctx, "adb", "-s", serial, "reverse", forward, forward).Output()
+	return err
+}
+
+// parseDevices keeps serials in the "device" state; unauthorized and offline
+// entries are intentionally ignored.
+func parseDevices(output string) []string {
+	var serials []string
+	for index, line := range strings.Split(output, "\n") {
+		if index == 0 {
+			continue // "List of devices attached"
+		}
+		fields := strings.Fields(line)
+		if len(fields) >= 2 && fields[1] == "device" {
+			serials = append(serials, fields[0])
+		}
+	}
+	return serials
+}
+
 type tunnel struct {
-	port   int
-	serial string // value of ANDROID_SERIAL, possibly empty
+	port       int
+	serial     string
+	adb        adb
+	watchEvery time.Duration
+	pollEvery  time.Duration
+	out        io.Writer
+	errOut     io.Writer
+}
+
+func newTunnel(port int, serial string) *tunnel {
+	return &tunnel{
+		port:       port,
+		serial:     serial,
+		adb:        execAdb{},
+		watchEvery: 2 * time.Second,
+		pollEvery:  time.Second,
+		out:        os.Stdout,
+		errOut:     os.Stderr,
+	}
 }
 
 type pickResult struct {
@@ -59,7 +120,7 @@ func Run(args []string) int {
 		return 1
 	}
 
-	t := &tunnel{port: port, serial: os.Getenv("ANDROID_SERIAL")}
+	t := newTunnel(port, os.Getenv("ANDROID_SERIAL"))
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -70,7 +131,7 @@ func Run(args []string) int {
 	return t.once(ctx)
 }
 
-func usage(w *os.File) {
+func usage(w io.Writer) {
 	fmt.Fprint(w, `Usage: dev-tunnel [--watch]
 
   --watch     Re-apply the mapping whenever the phone reconnects.
@@ -79,7 +140,7 @@ func usage(w *os.File) {
 }
 
 func (t *tunnel) once(ctx context.Context) int {
-	fmt.Println("[dev-tunnel] waiting for a device...")
+	fmt.Fprintln(t.out, "[dev-tunnel] waiting for a device...")
 
 	for {
 		result := t.pick(ctx)
@@ -89,26 +150,26 @@ func (t *tunnel) once(ctx context.Context) int {
 		switch result.status {
 		case 0:
 			if err := t.apply(ctx, result.serial); err != nil {
-				fmt.Fprintf(os.Stderr, "[dev-tunnel] %v\n", err)
+				fmt.Fprintf(t.errOut, "[dev-tunnel] %v\n", err)
 				return 1
 			}
-			fmt.Printf("[dev-tunnel] open http://unrom.localhost:%d on the phone\n", t.port)
+			fmt.Fprintf(t.out, "[dev-tunnel] open http://unrom.localhost:%d on the phone\n", t.port)
 			return 0
 		case 2:
-			fmt.Fprintf(os.Stderr, "[dev-tunnel] %s\n", result.notice)
+			fmt.Fprintf(t.errOut, "[dev-tunnel] %s\n", result.notice)
 			return 1
 		}
 
 		select {
 		case <-ctx.Done():
 			return 0
-		case <-time.After(time.Second):
+		case <-time.After(t.pollEvery):
 		}
 	}
 }
 
 func (t *tunnel) watch(ctx context.Context) int {
-	fmt.Println("[dev-tunnel] watching for a device (Ctrl+C stops)")
+	fmt.Fprintln(t.out, "[dev-tunnel] watching for a device (Ctrl+C stops)")
 	lastNotice := ""
 
 	for {
@@ -122,12 +183,12 @@ func (t *tunnel) watch(ctx context.Context) int {
 			if err := t.apply(ctx, result.serial); err == nil {
 				lastNotice = ""
 			} else if notice := err.Error(); notice != lastNotice {
-				fmt.Fprintf(os.Stderr, "[dev-tunnel] %s\n", notice)
+				fmt.Fprintf(t.errOut, "[dev-tunnel] %s\n", notice)
 				lastNotice = notice
 			}
 		default:
 			if result.notice != lastNotice {
-				fmt.Fprintf(os.Stderr, "[dev-tunnel] %s\n", result.notice)
+				fmt.Fprintf(t.errOut, "[dev-tunnel] %s\n", result.notice)
 				lastNotice = result.notice
 			}
 		}
@@ -135,13 +196,13 @@ func (t *tunnel) watch(ctx context.Context) int {
 		select {
 		case <-ctx.Done():
 			return 0
-		case <-time.After(2 * time.Second):
+		case <-time.After(t.watchEvery):
 		}
 	}
 }
 
 func (t *tunnel) pick(ctx context.Context) pickResult {
-	devices, err := t.devices(ctx)
+	devices, err := t.adb.devices(ctx)
 	if err != nil {
 		return pickResult{status: 2, notice: fmt.Sprintf("adb devices failed: %v", err)}
 	}
@@ -173,48 +234,19 @@ func (t *tunnel) pick(ctx context.Context) pickResult {
 	return pickResult{serial: devices[0]}
 }
 
-// devices lists serials that are in the "device" state; unauthorized and
-// offline entries are intentionally ignored.
-func (t *tunnel) devices(ctx context.Context) ([]string, error) {
-	output, err := exec.CommandContext(ctx, "adb", "devices").Output()
-	if err != nil {
-		return nil, err
-	}
-
-	var serials []string
-	for index, line := range strings.Split(string(output), "\n") {
-		if index == 0 {
-			continue // "List of devices attached"
-		}
-		fields := strings.Fields(line)
-		if len(fields) >= 2 && fields[1] == "device" {
-			serials = append(serials, fields[0])
-		}
-	}
-	return serials, nil
-}
-
-func (t *tunnel) mapped(ctx context.Context, serial string) bool {
-	output, err := exec.CommandContext(ctx, "adb", "-s", serial, "reverse", "--list").Output()
-	if err != nil {
-		return false
-	}
-	forward := t.forward()
-	return strings.Contains(string(output), forward+" "+forward)
-}
-
 func (t *tunnel) apply(ctx context.Context, serial string) error {
-	if t.mapped(ctx, serial) {
+	forward := t.forward()
+
+	if list, err := t.adb.reverseList(ctx, serial); err == nil &&
+		strings.Contains(list, forward+" "+forward) {
 		return nil
 	}
 
-	forward := t.forward()
-	_, err := exec.CommandContext(ctx, "adb", "-s", serial, "reverse", forward, forward).Output()
-	if err != nil {
+	if err := t.adb.reverse(ctx, serial, forward); err != nil {
 		return fmt.Errorf("could not map %s: %w", serial, err)
 	}
 
-	fmt.Printf("[dev-tunnel] %s mapped %s\n", serial, forward)
+	fmt.Fprintf(t.out, "[dev-tunnel] %s mapped %s\n", serial, forward)
 	return nil
 }
 

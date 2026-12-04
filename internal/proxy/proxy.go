@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"net/http/httputil"
@@ -31,6 +32,20 @@ type state struct {
 	mu        sync.RWMutex
 	cfg       *config.Config
 	listening int
+	out       io.Writer
+	errOut    io.Writer
+}
+
+func newState(cfg *config.Config, listening int, out, errOut io.Writer) *state {
+	return &state{cfg: cfg, listening: listening, out: out, errOut: errOut}
+}
+
+func (s *state) logf(format string, args ...any) {
+	fmt.Fprintf(s.out, format, args...)
+}
+
+func (s *state) errorf(format string, args ...any) {
+	fmt.Fprintf(s.errOut, format, args...)
 }
 
 type handler struct {
@@ -51,7 +66,7 @@ func Run() int {
 		return 1
 	}
 
-	s := &state{cfg: cfg, listening: cfg.Port}
+	s := newState(cfg, cfg.Port, os.Stdout, os.Stderr)
 
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	transport.Proxy = nil // Never route loopback through HTTP_PROXY.
@@ -77,9 +92,9 @@ func Run() int {
 		}
 	}()
 
-	go watchConfig(path, s)
+	go watchConfig(ctx, path, s, time.Second)
 
-	fmt.Printf("[dev-proxy] http://127.0.0.1:%d\n%s\n", s.listening, s.describe())
+	s.logf("[dev-proxy] http://127.0.0.1:%d\n%s\n", s.listening, s.describe())
 
 	if err := server.Serve(listener); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		fmt.Fprintf(os.Stderr, "[dev-proxy] %v\n", err)
@@ -188,7 +203,7 @@ func (h *handler) reverse(target int) http.Handler {
 	}
 }
 
-func watchConfig(path string, s *state) {
+func watchConfig(ctx context.Context, path string, s *state, interval time.Duration) {
 	var last time.Time
 	var size int64
 	missing := false
@@ -199,10 +214,16 @@ func watchConfig(path string, s *state) {
 		missing = true
 	}
 
-	ticker := time.NewTicker(time.Second)
+	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
 
-	for range ticker.C {
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+		}
+
 		info, err := os.Stat(path)
 		if err != nil {
 			if !missing {
@@ -222,7 +243,7 @@ func watchConfig(path string, s *state) {
 func (s *state) reload(path string) {
 	next, err := config.Load(path)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "[dev-proxy] config not reloaded: %v\n", err)
+		s.errorf("[dev-proxy] config not reloaded: %v\n", err)
 		return
 	}
 
@@ -232,10 +253,10 @@ func (s *state) reload(path string) {
 	s.mu.Unlock()
 
 	if next.Port != listening {
-		fmt.Fprintf(os.Stderr,
+		s.errorf(
 			"[dev-proxy] \"port\" is %d, but the proxy is listening on %d; restart dev-proxy to change it\n",
 			next.Port, listening)
 	}
 
-	fmt.Printf("[dev-proxy] reloaded\n%s\n", s.describe())
+	s.logf("[dev-proxy] reloaded\n%s\n", s.describe())
 }
