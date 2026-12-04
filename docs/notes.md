@@ -20,7 +20,8 @@ It reaches the proxy as `127.0.0.1`, so `http://127.0.0.1:7357` serves that app.
 
 ## Upstreams
 
-Bind each dev server to `127.0.0.1` on a fixed port (`--strictPort --host
+Bind each dev server to `127.0.0.1` on a fixed port outside the framework's
+default range, for example 5200 (`vite --port 5200 --strictPort --host
 127.0.0.1`). That can be your normal command or a separate script such as
 `npm run dev:host`; devhost only needs the port. The proxy connects to IPv4
 loopback; a server listening only on `::1` will fail.

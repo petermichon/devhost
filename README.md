@@ -17,7 +17,7 @@ The URL never changes. There is no plugin or project config: the only contract
 is a dev server on a known port, from your normal script or a separate one.
 
 ```text
-http://app.localhost:7357 -> 127.0.0.1:5173
+http://app.localhost:7357 -> 127.0.0.1:5200
 ```
 
 ## Run
@@ -36,14 +36,16 @@ first run.
 ```json
 {
   "apps": {
-    "app.localhost": 5173,
-    "admin.localhost": 5174
+    "app.localhost": 5200,
+    "admin.localhost": 5210
   }
 }
 ```
 
-Start each dev server on its port, bound to `127.0.0.1`; use your usual command
-or a separate one such as `npm run dev:host`. Open `http://app.localhost:7357`.
+Start each dev server on its own fixed port, bound to `127.0.0.1`, and outside
+the framework's default range. For Vite: `--port 5200 --strictPort`. Use your
+usual command or a separate one such as `npm run dev:host`, then open
+`http://app.localhost:7357`.
 
 The same hostname works on a USB-connected phone. The tunnel starts with
 `--enable`; otherwise run `devhost tunnel --watch`.
