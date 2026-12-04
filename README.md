@@ -18,13 +18,15 @@ proxy, and no upstream port ever appears in an address.
 ## Install
 
 ```sh
-./install.sh            # symlink config, commands and systemd units
+./install.sh            # build the binary, symlink config and user units
 ./install.sh --enable   # also run them as user services, now and at login
 ```
 
-The repository stays the source of truth: `~/.config/dev` becomes a symlink to
-this checkout, so editing `proxy.json` here is the only config step and
-`git pull` is the only update.
+The repository stays the source of truth for `proxy.json` and the units:
+`~/.config/dev` becomes a symlink to this checkout, so editing `proxy.json` here
+is the only config step. The binary is built from this checkout into
+`~/.local/bin/devhost`; re-run `./install.sh` after pulling Go changes. Go is
+required to build it.
 
 ## Add an app
 
@@ -57,15 +59,17 @@ is the address.
 ## Use
 
 ```sh
-dev-proxy          # start the proxy (or: systemctl --user start dev-proxy)
+devhost proxy      # start the proxy (or: systemctl --user start dev-proxy)
+# `dev-proxy` is an alias for the same thing.
 
 # in a project
 npm run dev        # plain dev server, no proxy
 npm run dev:host   # proxied mode: fixed upstream port, loopback only
 
 # phone, over USB, once per connection
-dev-tunnel         # waits for the device, maps tcp:7357, exits
-dev-tunnel --watch # keeps it mapped across reconnects
+devhost tunnel         # waits for the device, maps tcp:7357, exits
+devhost tunnel --watch # keeps it mapped across reconnects
+# `dev-tunnel` is an alias for the same thing.
 ```
 
 Open `http://unrom.localhost:7357` on either device.
@@ -87,14 +91,15 @@ Open `http://unrom.localhost:7357` on either device.
 ## Test
 
 ```sh
-npm test            # proxy, tunnel and install.sh, ~20s, no dependencies
+npm test            # go test + the black-box suite, ~20s
 npm run test:coverage
 ```
 
-The suite is black-box: it spawns the real proxy against a temporary
-`proxy.json`, runs throwaway upstream HTTP/WebSocket servers, drives
-`bin/dev-tunnel` through a fake `adb` on `PATH`, and installs into a throwaway
-`HOME`. Hardware and browser behaviour is covered by
+The runtime is Go, so the unit tests are `go test ./...`. The black-box suite is
+JavaScript (Node is a dev-only requirement): it builds `.bin/devhost`, spawns it
+against a temporary `proxy.json`, runs throwaway upstream HTTP/WebSocket
+servers, drives `devhost tunnel` through a fake `adb` on `PATH`, and installs
+into a throwaway `HOME`. Hardware and browser behaviour is covered by
 [docs/manual-qa.md](docs/manual-qa.md).
 
 ## Layout
@@ -102,12 +107,13 @@ The suite is black-box: it spawns the real proxy against a temporary
 | path | role |
 |---|---|
 | `proxy.json` | the registry: proxy port, host → upstream port |
-| `proxy.mjs` | dependency-free HTTP/WebSocket host-routing proxy |
-| `bin/dev-proxy` | runs the proxy |
-| `bin/dev-tunnel` | maps the proxy port onto a USB-connected phone |
+| `cmd/devhost/` | CLI entry point: `proxy` and `tunnel` subcommands |
+| `internal/proxy/` | HTTP/WebSocket host-routing proxy |
+| `internal/tunnel/` | `adb` device discovery, selection and mapping |
+| `internal/config/` | `proxy.json` loading and validation |
 | `systemd/` | optional user units |
-| `install.sh` | symlinks everything into place |
-| `test/` | black-box tests for the proxy and the tunnel helper |
+| `install.sh` | builds the binary, symlinks config and units |
+| `test/` | black-box acceptance tests |
 | `docs/manual-qa.md` | hardware and browser checks the suite cannot automate |
 
 ## License

@@ -1,6 +1,7 @@
 /**
- * Tests for install.sh: it only creates symlinks, so a throwaway HOME is
- * enough to exercise every branch without touching the real machine.
+ * Tests for install.sh: it builds the binary and creates symlinks, so a
+ * throwaway HOME is enough to exercise every branch without touching the real
+ * machine.
  */
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
@@ -9,9 +10,10 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { INSTALL, ROOT } from "./helpers.mjs";
+import { BIN, INSTALL, ROOT } from "./helpers.mjs";
 
 const tempDir = (prefix) => fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+const GOCACHE = process.env.GOCACHE ?? path.join(os.tmpdir(), "devhost-go-cache");
 
 function runInstall(home, { enable = false, extraPath, env = {} } = {}) {
   const args = [INSTALL];
@@ -22,6 +24,7 @@ function runInstall(home, { enable = false, extraPath, env = {} } = {}) {
         ...process.env,
         HOME: home,
         PATH: extraPath ? `${extraPath}:${process.env.PATH}` : process.env.PATH,
+        GOCACHE,
         ...env,
       },
     });
@@ -43,15 +46,13 @@ test("installs symlinks idempotently", async (t) => {
   const first = await runInstall(home);
   assert.equal(first.code, 0, first.output);
 
+  const binary = path.join(home, ".local/bin/devhost");
+  assert.ok(fs.existsSync(binary), "install.sh did not build the binary");
+  assert.ok(fs.statSync(binary).mode & 0o111, "the binary is not executable");
+
   assert.equal(linkTarget(path.join(home, ".config/dev")), ROOT);
-  assert.equal(
-    linkTarget(path.join(home, ".local/bin/dev-proxy")),
-    path.join(ROOT, "bin/dev-proxy"),
-  );
-  assert.equal(
-    linkTarget(path.join(home, ".local/bin/dev-tunnel")),
-    path.join(ROOT, "bin/dev-tunnel"),
-  );
+  assert.equal(linkTarget(path.join(home, ".local/bin/dev-proxy")), binary);
+  assert.equal(linkTarget(path.join(home, ".local/bin/dev-tunnel")), binary);
   assert.equal(
     linkTarget(path.join(home, ".config/systemd/user/dev-proxy.service")),
     path.join(ROOT, "systemd/dev-proxy.service"),
@@ -121,15 +122,24 @@ test("systemd units pass systemd-analyze verify", (t) => {
     return;
   }
 
-  const result = spawnSync(
-    "systemd-analyze",
-    [
-      "verify",
-      path.join(ROOT, "systemd/dev-proxy.service"),
-      path.join(ROOT, "systemd/dev-tunnel.service"),
-    ],
-    { encoding: "utf8" },
-  );
+  const dir = tempDir("devhost-units-");
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+
+  // %h expands to the real home, which may not have the binary yet; point the
+  // copies at the build under test so verify checks the actual directives.
+  const units = ["dev-proxy.service", "dev-tunnel.service"].map((name) => {
+    const source = path.join(ROOT, "systemd", name);
+    const text = fs
+      .readFileSync(source, "utf8")
+      .replaceAll("%h/.local/bin/devhost", BIN);
+    const copy = path.join(dir, name);
+    fs.writeFileSync(copy, text);
+    return copy;
+  });
+
+  const result = spawnSync("systemd-analyze", ["verify", ...units], {
+    encoding: "utf8",
+  });
 
   assert.equal(result.status, 0, result.stderr || result.stdout);
 });

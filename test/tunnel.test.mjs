@@ -1,5 +1,5 @@
 /**
- * Black-box tests for bin/dev-tunnel, using a fake `adb` on PATH.
+ * Black-box tests for the Go tunnel, using a fake `adb` on PATH.
  *
  * They lock in the one-shot mapping, device selection and watcher resilience.
  */
@@ -10,7 +10,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 
-import { TUNNEL, sleep, waitFor } from "./helpers.mjs";
+import { BIN, sleep, waitFor } from "./helpers.mjs";
 
 const createdDirs = [];
 after(() => {
@@ -107,9 +107,7 @@ function toolchain(commands) {
 }
 
 function tunnelCommand(args) {
-  const binary = process.env.DEVHOST_TUNNEL_BIN;
-  if (binary) return { command: binary, args: ["tunnel", ...args] };
-  return { command: TUNNEL, args };
+  return { command: BIN, args: ["tunnel", ...args] };
 }
 
 function run(env, args = []) {

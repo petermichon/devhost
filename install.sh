@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Install the dev proxy and tunnel onto this machine.
+# Build and install the dev proxy and tunnel onto this machine.
 #
-# The repository stays the source of truth: this creates symlinks, it does not
-# copy anything.
+# The repository stays the source of truth for proxy.json and the units; the
+# binary is built from this checkout.
 #
-#   ./install.sh            symlink config, commands and systemd units
+#   ./install.sh            build, symlink config and user units
 #   ./install.sh --enable   also start them as user services, now and at login
 set -euo pipefail
 
@@ -13,7 +13,11 @@ CONFIG_DIR="$HOME/.config/dev"
 BIN_DIR="$HOME/.local/bin"
 UNIT_DIR="$HOME/.config/systemd/user"
 
-chmod +x "$ROOT/bin/dev-proxy" "$ROOT/bin/dev-tunnel"
+command -v go >/dev/null 2>&1 || {
+  echo "Go is required to build devhost." >&2
+  exit 1
+}
+
 mkdir -p "$BIN_DIR" "$UNIT_DIR"
 
 if [[ -e "$CONFIG_DIR" && ! -L "$CONFIG_DIR" ]]; then
@@ -21,17 +25,18 @@ if [[ -e "$CONFIG_DIR" && ! -L "$CONFIG_DIR" ]]; then
   exit 1
 fi
 
+(cd "$ROOT" && go build -trimpath -o "$BIN_DIR/devhost" ./cmd/devhost)
+
 ln -sfn "$ROOT" "$CONFIG_DIR"
-ln -sfn "$ROOT/bin/dev-proxy" "$BIN_DIR/dev-proxy"
-ln -sfn "$ROOT/bin/dev-tunnel" "$BIN_DIR/dev-tunnel"
+ln -sfn "$BIN_DIR/devhost" "$BIN_DIR/dev-proxy"
+ln -sfn "$BIN_DIR/devhost" "$BIN_DIR/dev-tunnel"
 ln -sfn "$ROOT/systemd/dev-proxy.service" "$UNIT_DIR/dev-proxy.service"
 ln -sfn "$ROOT/systemd/dev-tunnel.service" "$UNIT_DIR/dev-tunnel.service"
 
 cat <<EOF
 installed:
+  $BIN_DIR/devhost (and dev-proxy / dev-tunnel aliases)
   $CONFIG_DIR -> $ROOT
-  $BIN_DIR/dev-proxy -> $ROOT/bin/dev-proxy
-  $BIN_DIR/dev-tunnel -> $ROOT/bin/dev-tunnel
   $UNIT_DIR/dev-proxy.service
   $UNIT_DIR/dev-tunnel.service
 

@@ -4,7 +4,7 @@ After=network.target
 
 [Service]
 Type=simple
-ExecStart=%h/.local/bin/dev-proxy
+ExecStart=%h/.local/bin/devhost proxy
 Restart=on-failure
 RestartSec=2
 

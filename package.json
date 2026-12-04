@@ -4,7 +4,11 @@
   "private": true,
   "description": "Host-routing dev proxy and USB tunnel",
   "scripts": {
-    "test": "node --test --test-timeout=30000 test/proxy.test.mjs test/tunnel.test.mjs test/install.test.mjs",
-    "test:coverage": "node --test --experimental-test-coverage --test-timeout=30000 test/proxy.test.mjs test/tunnel.test.mjs test/install.test.mjs"
+    "build": "go build -trimpath -o .bin/devhost ./cmd/devhost",
+    "build:cover": "rm -rf .bin/cover && mkdir -p .bin/cover && go build -trimpath -cover -o .bin/devhost ./cmd/devhost",
+    "pretest": "npm run build",
+    "test": "go test ./... && node --test --test-timeout=30000 test/proxy.test.mjs test/tunnel.test.mjs test/install.test.mjs",
+    "pretest:coverage": "npm run build:cover",
+    "test:coverage": "go test -cover ./... && GOCOVERDIR=.bin/cover node --test --test-timeout=30000 test/proxy.test.mjs test/tunnel.test.mjs test/install.test.mjs && go tool covdata percent -i=.bin/cover"
   }
 }

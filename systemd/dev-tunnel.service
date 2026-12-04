@@ -4,7 +4,7 @@ After=dev-proxy.service
 
 [Service]
 Type=simple
-ExecStart=%h/.local/bin/dev-tunnel --watch
+ExecStart=%h/.local/bin/devhost tunnel --watch
 Restart=on-failure
 RestartSec=2
 

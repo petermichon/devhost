@@ -1,5 +1,5 @@
 /**
- * Black-box tests for proxy.mjs, driven through its config file and socket.
+ * Black-box tests for the Go proxy, driven through its config file and socket.
  *
  * Each test locks in a contract the proxy is expected to keep: routing, failure
  * reporting, WebSocket tunneling, reload behaviour and header hygiene.

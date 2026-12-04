@@ -8,19 +8,17 @@ import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.dirname(HERE);
-export const PROXY = path.join(ROOT, "proxy.mjs");
-export const TUNNEL = path.join(ROOT, "bin", "dev-tunnel");
+export const BIN = process.env.DEVHOST_BIN ?? path.join(ROOT, ".bin", "devhost");
 export const INSTALL = path.join(ROOT, "install.sh");
 
-/**
- * Which proxy implementation to exercise. By default the Node one, but
- * `DEVHOST_PROXY_BIN=/path/to/devhost` runs the Go build's `proxy` subcommand
- * against exactly the same tests.
- */
+function requireBinary() {
+  if (!fs.existsSync(BIN)) {
+    throw new Error(`missing ${BIN}; run "npm run build" first`);
+  }
+}
+
 function proxyCommand() {
-  const binary = process.env.DEVHOST_PROXY_BIN;
-  if (binary) return { command: binary, args: ["proxy"] };
-  return { command: process.execPath, args: [PROXY] };
+  return { command: BIN, args: ["proxy"] };
 }
 
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -86,10 +84,11 @@ export function tempConfigFile(config) {
 }
 
 /**
- * Start proxy.mjs against a throwaway config whose port is free.
+ * Start the devhost proxy against a throwaway config whose port is free.
  * Retries on the small race between probing a free port and binding it.
  */
 export async function startProxy(initial = {}) {
+  requireBinary()
   let lastError;
 
   for (let attempt = 0; attempt < 5; attempt++) {
@@ -155,6 +154,7 @@ export async function startProxy(initial = {}) {
 
 /** Run the proxy once and resolve when it exits (used for startup failures). */
 export function runProxyProcess(configPath) {
+  requireBinary()
   return new Promise((resolve) => {
     const { command, args } = proxyCommand();
     const child = spawn(command, args, {
