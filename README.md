@@ -12,8 +12,8 @@
 
 Vite hands each project the next free port: 5173, 5174, 5175. Restart a server,
 or let an agent do it, and the origin changes, so cookies, localStorage and
-service workers reset. oneport gives every app a fixed hostname on one port.
-The URL never changes. There is no plugin or project config: the only contract
+service workers reset. That is why oneport gives every app a fixed hostname on
+one port. The URL never changes. There is no plugin or project config: the only contract
 is a dev server on a known port, from your normal script or a separate one.
 
 ```text
